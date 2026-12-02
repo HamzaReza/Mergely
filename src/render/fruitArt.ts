@@ -530,7 +530,11 @@ export function spriteY(row: number): number {
  * Renders the whole sheet (11 tiers x 4 variants) on an offscreen surface and
  * returns a CPU-backed image that can be shared with the UI thread.
  */
-export function buildFruitSheet(S: Api, faces: boolean): SkImage {
+export function buildFruitSheet(
+  S: Api,
+  faces: boolean,
+  hueMatrix: number[] | null = null,
+): SkImage {
   const w = CELL * ATLAS_COLS;
   const h = CELL * ATLAS_ROWS;
   const surface = S.Surface.MakeOffscreen(w, h) ?? S.Surface.Make(w, h);
@@ -549,6 +553,19 @@ export function buildFruitSheet(S: Api, faces: boolean): SkImage {
     }
   }
   surface.flush();
-  const img = surface.makeImageSnapshot();
+  let img = surface.makeImageSnapshot();
+  if (hueMatrix) {
+    // Theme hue rotation, applied once to the whole sheet.
+    const tinted = S.Surface.MakeOffscreen(w, h) ?? S.Surface.Make(w, h);
+    if (tinted) {
+      const tc = tinted.getCanvas();
+      tc.clear(S.Color('transparent'));
+      const p = S.Paint();
+      p.setColorFilter(S.ColorFilter.MakeMatrix(hueMatrix));
+      tc.drawImage(img, 0, 0, p);
+      tinted.flush();
+      img = tinted.makeImageSnapshot();
+    }
+  }
   return img.makeNonTextureImage() ?? img;
 }

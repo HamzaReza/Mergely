@@ -9,16 +9,16 @@ import { JAR_H, JAR_W } from '@shared/sim';
 import { buildFruitSheet } from './fruitArt';
 import { JAR_RIM, type Layout } from './layout';
 import type { SceneAssets } from './scene';
-import type { Theme } from './themes';
+import { hueMatrix, type Theme } from './themes';
 
 const sheetCache = new Map<string, ReturnType<typeof buildFruitSheet>>();
 
-/** The sprite sheet for a theme, built once per (faces) variant and cached. */
-export function getFruitSheet(faces: boolean) {
-  const key = faces ? 'faces' : 'plain';
+/** The sprite sheet for a theme (faces, hue shift), built once and cached. */
+export function getFruitSheet(t: Pick<Theme, 'faces' | 'hueShift'>) {
+  const key = `${t.faces ? 'faces' : 'plain'}:${t.hueShift}`;
   let sheet = sheetCache.get(key);
   if (!sheet) {
-    sheet = buildFruitSheet(Skia, faces);
+    sheet = buildFruitSheet(Skia, t.faces, t.hueShift !== 0 ? hueMatrix(t.hueShift) : null);
     sheetCache.set(key, sheet);
   }
   return sheet;
@@ -73,11 +73,18 @@ function buildBack(l: Layout, t: Theme): SkPicture {
       Skia.Shader.MakeLinearGradient(
         Skia.Point(l.boardX, 0),
         Skia.Point(l.boardX + JAR_W * l.scale, 0),
-        [
-          Skia.Color('rgba(255,255,255,0.65)'),
-          Skia.Color(t.jarGlass),
-          Skia.Color('rgba(255,255,255,0.55)'),
-        ],
+        // Dark themes get a much fainter glass so the jar doesn't turn grey.
+        t.dark
+          ? [
+              Skia.Color('rgba(255,255,255,0.14)'),
+              Skia.Color(t.jarGlass),
+              Skia.Color('rgba(255,255,255,0.1)'),
+            ]
+          : [
+              Skia.Color('rgba(255,255,255,0.65)'),
+              Skia.Color(t.jarGlass),
+              Skia.Color('rgba(255,255,255,0.55)'),
+            ],
         [0, 0.5, 1],
         0,
       ),
@@ -139,7 +146,7 @@ function buildFront(l: Layout, t: Theme): SkPicture {
     // Glass gloss stripe on the left.
     const gloss = Skia.Paint();
     gloss.setAntiAlias(true);
-    gloss.setColor(Skia.Color('rgba(255,255,255,0.35)'));
+    gloss.setColor(Skia.Color(t.dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.35)'));
     c.drawRRect(
       Skia.RRectXY(
         Skia.XYWHRect(l.boardX + rim * 0.6, l.boardY + rim * 2, rim * 0.9, JAR_H * l.scale * 0.55),
@@ -158,11 +165,12 @@ export function buildSceneAssets(l: Layout, t: Theme): SceneAssets {
     fontWeight: 'bold',
   });
   return {
-    atlas: getFruitSheet(t.faces),
+    atlas: getFruitSheet(t),
     staticBack: buildBack(l, t),
     staticFront: buildFront(l, t),
     font,
     dangerColor: t.dangerLine,
     dangerFlashColor: t.dangerFlash,
+    textColor: t.dark ? '#FFFFFF' : '#3B2A1A',
   };
 }

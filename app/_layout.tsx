@@ -1,4 +1,4 @@
-import '@/i18n';
+import { applyLanguage } from '@/i18n';
 
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -12,6 +12,7 @@ import { setVibrationEnabled } from '@/services/haptics';
 import { useGameStore } from '@/state/gameStore';
 import { useProgress } from '@/state/progressStore';
 import { useSettings } from '@/state/settingsStore';
+import { ToastHost } from '@/ui/Toast';
 
 /** Hide the native splash at the latest after this long, even if layout never fires. */
 const SPLASH_SAFETY_TIMEOUT_MS = 1500;
@@ -57,6 +58,11 @@ export default function RootLayout() {
     return () => clearTimeout(timer);
   }, []);
 
+  // The language setting applies once the settings are loaded.
+  useEffect(() => {
+    if (hydrated) applyLanguage(useSettings.getState().language);
+  }, [hydrated]);
+
   // Sound and vibration toggles drive the services directly.
   useEffect(() => {
     const apply = (s: { sound: boolean; vibration: boolean }) => {
@@ -85,6 +91,7 @@ export default function RootLayout() {
           onLayout={hydrated ? hideSplash : undefined}
         >
           {hydrated ? <Stack screenOptions={{ headerShown: false, animation: 'fade' }} /> : null}
+          <ToastHost />
         </View>
       </SafeAreaProvider>
     </GestureHandlerRootView>

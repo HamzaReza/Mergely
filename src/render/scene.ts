@@ -54,6 +54,8 @@ export interface SceneAssets {
   font: SkFont;
   dangerColor: string;
   dangerFlashColor: string;
+  /** Floating points text. */
+  textColor: string;
 }
 
 export interface SceneOptions {
@@ -64,6 +66,8 @@ export interface SceneOptions {
   desaturate: number;
   /** Seconds since start, for the danger pulse. */
   time: number;
+  /** Hammer mode: no hovering fruit; fruits get a target ring. */
+  hammerMode: boolean;
 }
 
 export interface SceneBuffers {
@@ -207,8 +211,19 @@ export function drawScene(
 
   c.drawPicture(a.staticFront);
 
+  if (o.hammerMode) {
+    // Target rings on every fruit while choosing what to hammer.
+    b.line.setColor(Skia.Color('#E11D48'));
+    b.line.setAlphaf(0.55 + 0.35 * Math.sin(o.time * 8));
+    b.line.setStrokeWidth(2.5);
+    for (let i = 0; i < CAPACITY; i++) {
+      if (w.alive[i] === 0) continue;
+      c.drawCircle(l.boardX + w.x[i] * sc, l.boardY + w.y[i] * sc, w.r[i] * sc + 3, b.line);
+    }
+  }
+
   // Hovering fruit and its guide line.
-  if (g.phase !== PHASE_OVER) {
+  if (g.phase !== PHASE_OVER && !o.hammerMode) {
     const ready = canDrop(g);
     const hx = l.boardX + g.aimX * sc;
     const hy = l.boardY + SPAWN_Y * sc;
@@ -272,7 +287,7 @@ export function drawScene(
       if (life <= 0) continue;
       const label = '+' + fx.fPoints[i];
       const tw = a.font.measureText(label).width;
-      b.text.setColor(Skia.Color('#3B2A1A'));
+      b.text.setColor(Skia.Color(a.textColor));
       b.text.setAlphaf(Math.min(1, (life / FLOAT_LIFE_S) * 1.6));
       c.drawText(
         label,

@@ -11,7 +11,7 @@ import { buildSceneAssets } from '../src/render/Atlas';
 import { createEffects, spawnMergeEffects, stepEffects } from '../src/render/effects';
 import { computeLayout } from '../src/render/layout';
 import { createSceneBuffers, drawScene } from '../src/render/scene';
-import { CLASSIC } from '../src/render/themes';
+import { getTheme } from '../src/render/themes';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const shim = require('./preview/skia-shim.cjs') as { ready: () => Promise<any> };
@@ -28,7 +28,11 @@ async function main(): Promise<void> {
   const H = 915;
   const DPR = 2.5;
   const layout = computeLayout(W, H, { top: 36, bottom: 24, left: 0, right: 0 });
-  const assets = buildSceneAssets(layout, CLASSIC);
+  const themeArg = process.argv.indexOf('--theme');
+  const assets = buildSceneAssets(
+    layout,
+    getTheme(themeArg >= 0 ? process.argv[themeArg + 1] : 'classic'),
+  );
   const buffers = createSceneBuffers();
   const fx = createEffects();
 
@@ -69,6 +73,7 @@ async function main(): Promise<void> {
     reducedMotion: false,
     desaturate: 0,
     time: 0,
+    hammerMode: false,
   });
   const out =
     process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'scene-preview.png';

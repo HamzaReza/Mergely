@@ -80,3 +80,8 @@ export function screenToWorldX(l: Layout, sx: number): number {
   'worklet';
   return (sx - l.boardX) / l.scale;
 }
+
+export function screenToWorldY(l: Layout, sy: number): number {
+  'worklet';
+  return (sy - l.boardY) / l.scale;
+}

@@ -24,11 +24,15 @@ import {
 
 import {
   PHASE_OVER,
+  hammer,
   loadGame,
   newGame,
   release,
+  reroll,
+  revive,
   saveGame,
   setAim,
+  shake,
   tick,
   type GameState,
   type SavedGame,
@@ -56,9 +60,23 @@ export interface EngineOptions {
   lowQuality: boolean;
 }
 
+export interface GameInfo {
+  mode: number;
+  seed: number;
+  dateKey: string;
+  scored: boolean;
+  revived: boolean;
+  current: number;
+  next: number;
+  drops: number;
+  step: number;
+  replay: number[];
+}
+
 interface Callbacks {
   onBatch: (b: GameBatch) => void;
   onDrop: (tier: number) => void;
+  onHammer: (tier: number) => void;
   onAim: () => void;
   onSlowDevice: () => void;
 }
@@ -77,6 +95,8 @@ export function useGameEngine(options: EngineOptions, callbacks: Callbacks) {
   const flashing = useSharedValue(false);
   const opts = useSharedValue<EngineOptions>(options);
   const monitor = useSharedValue({ ms: 0, frames: 0, done: false });
+  /** While true, a tap removes a fruit (Hammer) instead of dropping. */
+  const hammerMode = useSharedValue(false);
 
   useEffect(() => {
     opts.value = options;
@@ -88,6 +108,7 @@ export function useGameEngine(options: EngineOptions, callbacks: Callbacks) {
   });
   const emitBatch = useCallback((b: GameBatch) => cbRef.current.onBatch(b), []);
   const emitDrop = useCallback((tier: number) => cbRef.current.onDrop(tier), []);
+  const emitHammer = useCallback((tier: number) => cbRef.current.onHammer(tier), []);
   const emitAim = useCallback(() => cbRef.current.onAim(), []);
   const emitSlow = useCallback(() => cbRef.current.onSlowDevice(), []);
 
@@ -156,22 +177,109 @@ export function useGameEngine(options: EngineOptions, callbacks: Callbacks) {
 
   /** Starts a fresh game (or resumes a save) on the UI runtime. */
   const start = useCallback(
-    (saved: SavedGame | null, seed: number, dateKey: string) => {
+    (
+      saved: SavedGame | null,
+      seed: number,
+      dateKey: string,
+      mode: number = MODE_CLASSIC,
+      scored = false,
+    ) => {
       scheduleOnUI(
-        (s: SavedGame | null, sd: number, dk: string) => {
+        (s: SavedGame | null, sd: number, dk: string, md: number, sc: boolean) => {
           'worklet';
-          game.value = s !== null ? loadGame(s) : newGame(MODE_CLASSIC, sd, dk);
+          game.value = s !== null ? loadGame(s) : newGame(md, sd, dk, sc);
           if (fx.value !== null) clearEffects(fx.value);
           desaturate.value = 0;
           overSent.value = false;
           flashing.value = false;
+          hammerMode.value = false;
         },
         saved,
         seed,
         dateKey,
+        mode,
+        scored,
       );
     },
-    [desaturate, flashing, fx, game, overSent],
+    [desaturate, flashing, fx, game, hammerMode, overSent],
+  );
+
+  /** Shake or Reroll right now. Returns false if the game refused it. */
+  const applyBooster = useCallback(
+    (kind: 'shake' | 'reroll'): boolean =>
+      runOnUISync((k: string) => {
+        'worklet';
+        const g = game.value;
+        if (g === null) return false;
+        return k === 'shake' ? shake(g) : reroll(g);
+      }, kind),
+    [game],
+  );
+
+  const setHammerMode = useCallback(
+    (on: boolean) => {
+      scheduleOnUI((v: boolean) => {
+        'worklet';
+        hammerMode.value = v;
+      }, on);
+    },
+    [hammerMode],
+  );
+
+  /** Removes the fruit at a world point while in hammer mode. */
+  const hammerAt = useCallback(
+    (x: number, y: number, slop: number) => {
+      'worklet';
+      const g = game.value;
+      if (g === null || !hammerMode.value) return;
+      const tier = hammer(g, x, y, slop);
+      if (tier >= 0) {
+        hammerMode.set(false);
+        scheduleOnRN(emitHammer, tier);
+      }
+    },
+    [emitHammer, game, hammerMode],
+  );
+
+  /** Revives after game over (Classic, once). Returns false if refused. */
+  const reviveNow = useCallback((): boolean => {
+    const ok = runOnUISync(() => {
+      'worklet';
+      const g = game.value;
+      return g !== null && revive(g);
+    });
+    if (ok) {
+      scheduleOnUI(() => {
+        'worklet';
+        overSent.value = false;
+        flashing.value = false;
+        desaturate.value = 0;
+      });
+    }
+    return ok;
+  }, [desaturate, flashing, game, overSent]);
+
+  /** A plain copy of the game's identity and replay (for daily submission). */
+  const info = useCallback(
+    (): GameInfo | null =>
+      runOnUISync(() => {
+        'worklet';
+        const g = game.value;
+        if (g === null) return null;
+        return {
+          mode: g.mode,
+          seed: g.seed,
+          dateKey: g.dateKey,
+          scored: g.scored,
+          revived: g.revived,
+          current: g.current,
+          next: g.next,
+          drops: g.drops,
+          step: g.world.step,
+          replay: g.replay.slice(),
+        };
+      }),
+    [game],
   );
 
   const setPaused = useCallback(
@@ -201,25 +309,42 @@ export function useGameEngine(options: EngineOptions, callbacks: Callbacks) {
     (worldX: number, notify: boolean) => {
       'worklet';
       const g = game.value;
-      if (g === null || g.paused || g.phase === PHASE_OVER) return;
+      if (g === null || g.paused || g.phase === PHASE_OVER || hammerMode.value) return;
       setAim(g, worldX);
       if (notify) scheduleOnRN(emitAim);
     },
-    [emitAim, game],
+    [emitAim, game, hammerMode],
   );
 
   const drop = useCallback(
     (worldX: number) => {
       'worklet';
       const g = game.value;
-      if (g === null) return;
+      if (g === null || hammerMode.value) return;
       const tier = release(g, worldX);
       if (tier >= 0) scheduleOnRN(emitDrop, tier);
     },
-    [emitDrop, game],
+    [emitDrop, game, hammerMode],
   );
 
-  return { game, fx, tickCount, time, desaturate, start, setPaused, snapshotNow, aim, drop };
+  return {
+    game,
+    fx,
+    tickCount,
+    time,
+    desaturate,
+    hammerMode,
+    start,
+    setPaused,
+    snapshotNow,
+    aim,
+    drop,
+    applyBooster,
+    setHammerMode,
+    hammerAt,
+    reviveNow,
+    info,
+  };
 }
 
 export type GameEngine = ReturnType<typeof useGameEngine>;

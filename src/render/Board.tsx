@@ -11,7 +11,7 @@ import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
 import type { GameEngine } from '@/game/useGameEngine';
 
 import { buildSceneAssets } from './Atlas';
-import { screenToWorldX, type Layout } from './layout';
+import { screenToWorldX, screenToWorldY, type Layout } from './layout';
 import { createSceneBuffers, drawScene, type SceneBuffers } from './scene';
 import type { Theme } from './themes';
 
@@ -36,7 +36,9 @@ export function Board({
 }: Props) {
   const assets = useMemo(() => buildSceneAssets(layout, theme), [layout, theme]);
   const buffers = useSharedValue<SceneBuffers | null>(null);
-  const { game, fx, tickCount, time, desaturate, aim, drop } = engine;
+  const { game, fx, tickCount, time, desaturate, hammerMode, aim, drop, hammerAt } = engine;
+  /** Hammer hit slop: 12 dp, in world units. */
+  const slop = 12 / layout.scale;
 
   const picture = useDerivedValue(() => {
     // Reading tickCount re-records the picture every frame.
@@ -55,6 +57,7 @@ export function Board({
           reducedMotion,
           desaturate: desaturate.value,
           time: time.value,
+          hammerMode: hammerMode.value,
         });
       },
       { width: layout.width, height: layout.height },
@@ -75,13 +78,20 @@ export function Board({
     },
     onFinalize: (e) => {
       'worklet';
-      if (!e.canceled) drop(screenToWorldX(layout, e.x));
+      if (e.canceled) return;
+      if (hammerMode.value)
+        hammerAt(screenToWorldX(layout, e.x), screenToWorldY(layout, e.y), slop);
+      else drop(screenToWorldX(layout, e.x));
     },
   });
 
   return (
     <GestureDetector gesture={pan}>
-      <View style={StyleSheet.absoluteFill} accessible accessibilityLabel={accessibilityLabel}>
+      <View
+        style={[StyleSheet.absoluteFill, styles.ltr]}
+        accessible
+        accessibilityLabel={accessibilityLabel}
+      >
         <Canvas style={StyleSheet.absoluteFill}>
           <Picture picture={picture} />
         </Canvas>
@@ -89,3 +99,8 @@ export function Board({
     </GestureDetector>
   );
 }
+
+const styles = StyleSheet.create({
+  // The board is never mirrored, even in right-to-left languages.
+  ltr: { direction: 'ltr' },
+});

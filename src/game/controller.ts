@@ -6,7 +6,11 @@
 import {
   DROP_COOLDOWN_STEPS,
   MODE_CLASSIC,
+  MODE_DAILY,
   OVER_NONE,
+  applyShake,
+  removeBody,
+  reviveWorld,
   clampDropX,
   createRng,
   createWorld,
@@ -25,6 +29,8 @@ import {
   type WorldSnapshot,
 } from '@shared/sim';
 
+import { hammerTarget } from './boosters';
+
 export const PHASE_READY = 0;
 export const PHASE_AIMING = 1;
 export const PHASE_COOLDOWN = 2;
@@ -36,6 +42,11 @@ export interface GameState {
   dateKey: string;
   world: World;
   rng: Rng;
+  /** Separate stream for Reroll, so rerolling never shifts the drop sequence. */
+  rerollRng: Rng;
+  /** Daily: whether this is the scored attempt (false = practice). */
+  scored: boolean;
+  revived: boolean;
   current: number;
   next: number;
   drops: number;
@@ -55,6 +66,9 @@ export interface SavedGame {
   dateKey: string;
   world: WorldSnapshot;
   rng: RngState;
+  rerollRng: RngState;
+  scored: boolean;
+  revived: boolean;
   current: number;
   next: number;
   drops: number;
@@ -63,7 +77,9 @@ export interface SavedGame {
   savedAt: number;
 }
 
-export function newGame(mode: number, seed: number, dateKey: string): GameState {
+const REROLL_SALT = 0x9e3779b9;
+
+export function newGame(mode: number, seed: number, dateKey: string, scored = false): GameState {
   'worklet';
   const rng = createRng(seed);
   const current = nextTier(rng, 0, mode);
@@ -74,6 +90,9 @@ export function newGame(mode: number, seed: number, dateKey: string): GameState 
     dateKey,
     world: createWorld(seed),
     rng,
+    rerollRng: createRng((seed ^ REROLL_SALT) >>> 0),
+    scored: mode === MODE_DAILY && scored,
+    revived: false,
     current,
     next,
     drops: 0,
@@ -148,6 +167,9 @@ export function saveGame(g: GameState, now: number): SavedGame {
     dateKey: g.dateKey,
     world: snapshot(g.world),
     rng: getRngState(g.rng),
+    rerollRng: getRngState(g.rerollRng),
+    scored: g.scored,
+    revived: g.revived,
     current: g.current,
     next: g.next,
     drops: g.drops,
@@ -161,6 +183,8 @@ export function loadGame(s: SavedGame): GameState {
   'worklet';
   const rng = createRng(s.seed);
   setRngState(rng, s.rng);
+  const rerollRng = createRng(0);
+  setRngState(rerollRng, s.rerollRng ?? getRngState(createRng((s.seed ^ REROLL_SALT) >>> 0)));
   const world = restoreWorld(s.world);
   return {
     mode: s.mode,
@@ -168,6 +192,9 @@ export function loadGame(s: SavedGame): GameState {
     dateKey: s.dateKey,
     world,
     rng,
+    rerollRng,
+    scored: s.scored ?? false,
+    revived: s.revived ?? false,
     current: s.current,
     next: s.next,
     drops: s.drops,
@@ -178,6 +205,46 @@ export function loadGame(s: SavedGame): GameState {
     aimX: 150,
     aiming: false,
   };
+}
+
+/** Reroll: replaces the current fruit with a new seeded one (a different tier). */
+export function reroll(g: GameState): boolean {
+  'worklet';
+  if (g.mode !== MODE_CLASSIC || g.phase === PHASE_OVER || g.paused) return false;
+  let t = g.current;
+  for (let k = 0; k < 8 && t === g.current; k++) t = nextTier(g.rerollRng, g.drops, g.mode);
+  if (t === g.current) return false;
+  g.current = t;
+  g.aimX = clampDropX(t, g.aimX);
+  return true;
+}
+
+/** Hammer: removes the fruit under (x, y) in world units. Returns its tier, or -1. */
+export function hammer(g: GameState, x: number, y: number, slop: number): number {
+  'worklet';
+  if (g.mode !== MODE_CLASSIC || g.phase === PHASE_OVER) return -1;
+  const i = hammerTarget(g.world, x, y, slop);
+  if (i < 0) return -1;
+  const tier = g.world.tier[i];
+  removeBody(g.world, i);
+  return tier;
+}
+
+export function shake(g: GameState): boolean {
+  'worklet';
+  if (g.mode !== MODE_CLASSIC || g.phase === PHASE_OVER) return false;
+  applyShake(g.world);
+  return true;
+}
+
+/** Revive once per Classic game after game over. */
+export function revive(g: GameState): boolean {
+  'worklet';
+  if (g.mode !== MODE_CLASSIC || g.phase !== PHASE_OVER || g.revived) return false;
+  reviveWorld(g.world);
+  g.revived = true;
+  g.phase = PHASE_AIMING;
+  return true;
 }
 
 /** Whether a saved game can be resumed (Classic, still running). */

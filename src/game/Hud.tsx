@@ -20,10 +20,12 @@ interface Props {
   combo: number;
   nextTier: number;
   reducedMotion: boolean;
+  /** Dark theme background: light HUD text. */
+  dark?: boolean;
   onPause: () => void;
 }
 
-export function Hud({ layout, score, best, combo, nextTier, reducedMotion, onPause }: Props) {
+export function Hud({ layout, score, best, combo, nextTier, reducedMotion, dark, onPause }: Props) {
   const { t, i18n } = useTranslation();
   const fmt = new Intl.NumberFormat(i18n.language);
   const bump = useSharedValue(1);
@@ -52,8 +54,10 @@ export function Hud({ layout, score, best, combo, nextTier, reducedMotion, onPau
     <View style={[styles.hud, { top: layout.hudTop, height: HUD_HEIGHT }]} pointerEvents="box-none">
       <IconButton icon="pause" label={t('game.pause')} onPress={onPause} />
       <View style={styles.center} accessible accessibilityLabel={t('game.scoreLabel', { score })}>
-        <Animated.Text style={[styles.score, scoreStyle]}>{fmt.format(score)}</Animated.Text>
-        <Text style={styles.best}>
+        <Animated.Text style={[styles.score, dark && styles.light, scoreStyle]}>
+          {fmt.format(score)}
+        </Animated.Text>
+        <Text style={[styles.best, dark && styles.lightSoft]}>
           {t('game.best')} {fmt.format(best)}
         </Text>
       </View>
@@ -62,7 +66,7 @@ export function Hud({ layout, score, best, combo, nextTier, reducedMotion, onPau
         accessible
         accessibilityLabel={t('game.nextLabel', { fruit: t(`fruits.${nextTier}`) })}
       >
-        <Text style={styles.nextLabel}>{t('game.next')}</Text>
+        <Text style={[styles.nextLabel, dark && styles.lightSoft]}>{t('game.next')}</Text>
         {/* The fruit itself is drawn by the board canvas at layout.nextX/nextY. */}
         <View style={styles.nextSlot} />
       </View>
@@ -83,6 +87,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   center: { alignItems: 'center', flex: 1 },
+  light: { color: '#FFFFFF' },
+  lightSoft: { color: 'rgba(255,255,255,0.8)' },
   score: { ...type.display, color: colors.ink, fontVariant: ['tabular-nums'] },
   best: { ...type.label, color: colors.inkSoft },
   next: {

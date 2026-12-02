@@ -19,6 +19,7 @@ describe('overlays', () => {
         newRecord
         maxTier={7}
         reason={OVER_CAP}
+        coins={12}
         onRetry={onRetry}
         onHome={onHome}
       />,
@@ -26,6 +27,7 @@ describe('overlays', () => {
     expect(screen.getByText('New record!')).toBeTruthy();
     expect(screen.getByText('The jar is full')).toBeTruthy();
     expect(screen.getByText('Biggest fruit: Pineapple')).toBeTruthy();
+    expect(screen.getByText('+12 coins')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Retry'));
     expect(onRetry).toHaveBeenCalled();
     await act(async () => {

@@ -13,6 +13,13 @@ interface Props {
   newRecord: boolean;
   maxTier: number;
   reason: number;
+  coins: number;
+  /** Daily scored attempt: extra lines instead of revive. */
+  dailyLines?: string[];
+  reviveCoinsPrice?: number;
+  onReviveCoins?: () => void;
+  onReviveAd?: () => void;
+  onDoubleCoins?: () => void;
   onRetry: () => void;
   onHome: () => void;
 }
@@ -23,6 +30,12 @@ export function GameOverOverlay({
   newRecord,
   maxTier,
   reason,
+  coins,
+  dailyLines,
+  reviveCoinsPrice,
+  onReviveCoins,
+  onReviveAd,
+  onDoubleCoins,
   onRetry,
   onHome,
 }: Props) {
@@ -49,7 +62,28 @@ export function GameOverOverlay({
         </View>
       </View>
       <Text style={styles.tier}>{t('gameOver.bestTier', { fruit: t(`fruits.${maxTier}`) })}</Text>
+      {coins > 0 ? (
+        <Text style={styles.coins}>{t('gameOver.coinsEarned', { count: coins })}</Text>
+      ) : null}
+      {dailyLines?.map((line) => (
+        <Text key={line} style={styles.tier}>
+          {line}
+        </Text>
+      ))}
       <Button label={t('common.retry')} onPress={onRetry} />
+      {onReviveCoins && reviveCoinsPrice !== undefined ? (
+        <Button
+          label={t('gameOver.reviveCoins', { price: reviveCoinsPrice })}
+          variant="secondary"
+          onPress={onReviveCoins}
+        />
+      ) : null}
+      {onReviveAd ? (
+        <Button label={t('gameOver.reviveAd')} variant="secondary" onPress={onReviveAd} />
+      ) : null}
+      {onDoubleCoins ? (
+        <Button label={t('gameOver.doubleCoins')} variant="secondary" onPress={onDoubleCoins} />
+      ) : null}
       <Button label={t('common.home')} variant="secondary" onPress={onHome} />
     </Overlay>
   );
@@ -70,4 +104,5 @@ const styles = StyleSheet.create({
   statLabel: { ...type.label, color: colors.inkSoft },
   statValue: { ...type.display, color: colors.ink, fontVariant: ['tabular-nums'] },
   tier: { ...type.small, color: colors.inkSoft, textAlign: 'center', marginBottom: space.s },
+  coins: { ...type.heading, color: colors.primary, textAlign: 'center' },
 });
