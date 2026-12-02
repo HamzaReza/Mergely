@@ -26,15 +26,31 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   platforms: ['android'],
+  icon: './assets/images/icon.png',
   ...(EXPO_OWNER ? { owner: EXPO_OWNER } : {}),
   android: {
     package: ANDROID_PACKAGE,
     predictiveBackGestureEnabled: false,
+    adaptiveIcon: {
+      foregroundImage: './assets/images/adaptive-foreground.png',
+      monochromeImage: './assets/images/adaptive-monochrome.png',
+      backgroundColor: '#FFE6C7',
+    },
+    // Added by default by some libraries; the game needs none of them.
+    blockedPermissions: [
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.RECORD_AUDIO',
+    ],
   },
   plugins: [
     'expo-router',
-    ['expo-splash-screen', { backgroundColor: '#FFF4E6' }],
-    ['expo-notifications', { color: '#FF7A45' }],
+    [
+      'expo-splash-screen',
+      { backgroundColor: '#FFF4E6', image: './assets/images/splash-icon.png', imageWidth: 200 },
+    ],
+    ['expo-notifications', { color: '#FF7A45', icon: './assets/images/notification-icon.png' }],
     'expo-localization',
     ['react-native-google-mobile-ads', { androidAppId: ADMOB_APP_ID }],
     [

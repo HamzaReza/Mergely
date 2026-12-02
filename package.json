@@ -22,7 +22,9 @@
     "i18n:plurals": "node scripts/i18n-plurals.mjs",
     "rules:test": "firebase emulators:exec --only firestore --project demo-mergely 'jest -c jest.rules.config.js --ci'",
     "sync:shared": "node scripts/sync-shared.mjs",
-    "hosting:build": "node scripts/build-hosting.mjs"
+    "hosting:build": "node scripts/build-hosting.mjs",
+    "gen:assets": "tsx --require ./scripts/preview/register.cjs scripts/generate-assets.ts",
+    "gen:all": "yarn gen:assets && yarn gen:sounds && yarn sync:shared"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

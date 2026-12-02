@@ -30,6 +30,8 @@ cp .env.example .env   # fill in later phases; everything runs in mock/disabled 
 | `yarn sim` | Headless simulation CLI (below). |
 | `yarn sim:golden` | Regenerates the golden-hash fixture (only after an intentional simulation change). |
 | `yarn gen:sounds` | Regenerates the sound effects in `assets/sounds/`. |
+| `yarn gen:assets` | Regenerates the icons, splash, notification icon and Play store art (`assets/images/`, `assets/store/`). |
+| `yarn gen:all` | Assets, sounds and the copies of `shared/` into `functions/`. |
 | `yarn preview:fruits [out.png]` | Renders the fruit sprite sheet in Node (CanvasKit). |
 | `yarn preview:scene [out.png] [--seed N] [--drops N] [--colorblind]` | Renders a real game scene in Node (CanvasKit). |
 
