@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useAds } from '@/services/ads';
 
+import { Text } from './Text';
 import { colors, type } from './tokens';
 
 /** Full-screen stand-in for an ad in development builds. */

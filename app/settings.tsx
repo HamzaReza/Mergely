@@ -1,26 +1,29 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, ScrollView, StyleSheet, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Linking, Pressable, ScrollView, StyleSheet } from 'react-native';
 import * as Application from 'expo-application';
 
 import { APP_VERSION, PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL } from '@/config/constants';
 import { LANGUAGE_NAMES, SUPPORTED, applyLanguage } from '@/i18n';
 import { SettingsExtras } from '@/game/SettingsExtras';
+import { hapticTap } from '@/services/haptics';
 import { useGameStore } from '@/state/gameStore';
 import { useProgress } from '@/state/progressStore';
 import { useSettings, type QualitySetting, type ReducedMotionSetting } from '@/state/settingsStore';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
+import { ChoiceRow, LinkRow, ListSection, ToggleRow } from '@/ui/List';
 import { Overlay } from '@/ui/Overlay';
-import { ScreenHeader } from '@/ui/ScreenHeader';
-import { Segmented } from '@/ui/Segmented';
-import { Toggle } from '@/ui/Toggle';
-import { showToast } from '@/ui/toast';
-import { colors, space, type } from '@/ui/tokens';
+import { Screen } from '@/ui/Screen';
+import { Sheet } from '@/ui/Sheet';
+import { Text } from '@/ui/Text';
+import { surfaceColors, useUi } from '@/ui/theme';
+import { showToast } from '@/ui/toastStore';
+import { radius, space, type } from '@/ui/tokens';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
+  const ui = useUi();
   const s = useSettings();
   const [langOpen, setLangOpen] = useState(false);
   const [reset, setReset] = useState<0 | 1 | 2>(0);
@@ -30,139 +33,230 @@ export default function SettingsScreen() {
     setLangOpen(false);
     if (applyLanguage(lang)) showToast(t('settings.restartForLanguage'));
   };
+  const languageName =
+    s.language === 'system' ? t('settings.systemLanguage') : LANGUAGE_NAMES[s.language];
+
+  const languageOption = (value: string, label: string) => {
+    const selected = s.language === value;
+    return (
+      <Pressable
+        key={value}
+        accessibilityRole="radio"
+        accessibilityLabel={label}
+        accessibilityState={{ checked: selected, selected }}
+        onPress={() => {
+          hapticTap();
+          setLanguage(value);
+        }}
+        style={({ pressed }) => [
+          styles.langRow,
+          selected && { backgroundColor: ui.accentSoft },
+          pressed && !selected && { backgroundColor: surfaceColors(ui).pressed },
+        ]}
+      >
+        <Text
+          style={[
+            styles.langText,
+            { color: selected ? ui.accentText : ui.text },
+            selected && styles.langSelected,
+          ]}
+        >
+          {label}
+        </Text>
+        {selected ? <Ionicons name="checkmark-circle" size={22} color={ui.accent} /> : null}
+      </Pressable>
+    );
+  };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
-      <ScreenHeader title={t('settings.title')} showCoins={false} />
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <Card style={styles.group}>
-          <Toggle label={t('settings.sound')} value={s.sound} onChange={(v) => s.set('sound', v)} />
-          <Toggle
-            label={t('settings.vibration')}
-            value={s.vibration}
-            onChange={(v) => s.set('vibration', v)}
-          />
-          <Toggle
-            label={t('settings.notifications')}
-            value={s.notifications}
-            onChange={(v) => s.set('notifications', v)}
-          />
-          <Toggle
-            label={t('settings.colorBlind')}
-            value={s.colorBlind}
-            onChange={(v) => s.set('colorBlind', v)}
-          />
-          <Segmented<ReducedMotionSetting>
-            label={t('settings.reducedMotion')}
-            value={s.reducedMotion}
-            options={[
-              { value: 'system', label: t('settings.motionSystem') },
-              { value: 'on', label: t('settings.motionOn') },
-              { value: 'off', label: t('settings.motionOff') },
-            ]}
-            onChange={(v) => s.set('reducedMotion', v)}
-          />
-          <Segmented<QualitySetting>
-            label={t('settings.performance')}
-            value={s.quality}
-            options={[
-              { value: 'auto', label: t('settings.perfAuto') },
-              { value: 'high', label: t('settings.perfHigh') },
-              { value: 'low', label: t('settings.perfLow') },
-            ]}
-            onChange={(v) => s.set('quality', v)}
-          />
-          <Button
-            label={`${t('settings.language')}: ${s.language === 'system' ? t('settings.systemLanguage') : LANGUAGE_NAMES[s.language]}`}
-            variant="ghost"
-            onPress={() => setLangOpen(true)}
-          />
-        </Card>
-
-        <SettingsExtras />
-
-        <Card style={styles.group}>
-          {PRIVACY_URL ? (
-            <Button
-              label={t('settings.privacy')}
-              variant="ghost"
-              onPress={() => Linking.openURL(PRIVACY_URL)}
-            />
+    <Screen
+      title={t('settings.title')}
+      showCoins={false}
+      contentStyle={styles.content}
+      overlay={
+        <>
+          {langOpen ? (
+            <Sheet title={t('settings.language')} onClose={() => setLangOpen(false)}>
+              <ScrollView style={styles.langList} contentContainerStyle={styles.langListContent}>
+                {languageOption('system', t('settings.systemLanguage'))}
+                {SUPPORTED.map((lang) => languageOption(lang, LANGUAGE_NAMES[lang]))}
+              </ScrollView>
+            </Sheet>
           ) : null}
-          {TERMS_URL ? (
-            <Button
-              label={t('settings.terms')}
-              variant="ghost"
-              onPress={() => Linking.openURL(TERMS_URL)}
-            />
-          ) : null}
-          {SUPPORT_EMAIL ? (
-            <Button
-              label={t('settings.support')}
-              variant="ghost"
-              onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=Mergely`)}
-            />
-          ) : null}
-          <Button label={t('settings.reset')} variant="ghost" onPress={() => setReset(1)} />
-        </Card>
-        <Text style={styles.version}>
-          {t('settings.version', {
-            version: APP_VERSION,
-            build: Application.nativeBuildVersion ?? '-',
-          })}
-        </Text>
-      </ScrollView>
-
-      {langOpen ? (
-        <Overlay title={t('settings.language')} onBack={() => setLangOpen(false)}>
-          <ScrollView style={styles.langList}>
-            <Button
-              label={t('settings.systemLanguage')}
-              variant={s.language === 'system' ? 'primary' : 'ghost'}
-              onPress={() => setLanguage('system')}
-            />
-            {SUPPORTED.map((lang) => (
+          {reset === 1 ? (
+            <Overlay
+              title={t('settings.resetTitle')}
+              message={t('settings.resetBody')}
+              icon="refresh-circle"
+              iconTone="danger"
+              onBack={() => setReset(0)}
+            >
               <Button
-                key={lang}
-                label={LANGUAGE_NAMES[lang]}
-                variant={s.language === lang ? 'primary' : 'ghost'}
-                onPress={() => setLanguage(lang)}
+                label={t('settings.resetAction')}
+                variant="destructive"
+                onPress={() => setReset(2)}
               />
-            ))}
-          </ScrollView>
-        </Overlay>
-      ) : null}
-      {reset === 1 ? (
-        <Overlay title={t('settings.resetTitle')} onBack={() => setReset(0)}>
-          <Text style={styles.body}>{t('settings.resetBody')}</Text>
-          <Button label={t('settings.resetAction')} onPress={() => setReset(2)} />
-          <Button label={t('common.cancel')} variant="secondary" onPress={() => setReset(0)} />
-        </Overlay>
-      ) : null}
-      {reset === 2 ? (
-        <Overlay title={t('settings.resetConfirmTitle')} onBack={() => setReset(0)}>
-          <Text style={styles.body}>{t('settings.resetConfirmBody')}</Text>
-          <Button
-            label={t('settings.resetConfirmAction')}
-            onPress={() => {
-              useProgress.getState().resetProgress();
-              useGameStore.getState().setSaved(null);
-              setReset(0);
-              showToast(t('settings.resetDone'));
-            }}
+              <Button label={t('common.cancel')} variant="ghost" onPress={() => setReset(0)} />
+            </Overlay>
+          ) : null}
+          {reset === 2 ? (
+            <Overlay
+              title={t('settings.resetConfirmTitle')}
+              message={t('settings.resetConfirmBody')}
+              icon="warning"
+              iconTone="danger"
+              onBack={() => setReset(0)}
+            >
+              <Button
+                label={t('settings.resetConfirmAction')}
+                variant="destructive"
+                onPress={() => {
+                  useProgress.getState().resetProgress();
+                  useGameStore.getState().setSaved(null);
+                  setReset(0);
+                  showToast(t('settings.resetDone'));
+                }}
+              />
+              <Button label={t('common.cancel')} variant="ghost" onPress={() => setReset(0)} />
+            </Overlay>
+          ) : null}
+        </>
+      }
+    >
+      <ListSection ui={ui} title={t('settings.sectionGeneral')}>
+        <LinkRow
+          ui={ui}
+          icon="language"
+          label={t('settings.language')}
+          value={languageName}
+          accessibilityLabel={`${t('settings.language')}: ${languageName}`}
+          onPress={() => setLangOpen(true)}
+        />
+        <ToggleRow
+          ui={ui}
+          icon="notifications"
+          label={t('settings.notifications')}
+          value={s.notifications}
+          onChange={(v) => s.set('notifications', v)}
+        />
+        <ChoiceRow<QualitySetting>
+          ui={ui}
+          icon="speedometer"
+          label={t('settings.performance')}
+          value={s.quality}
+          options={[
+            { value: 'auto', label: t('settings.perfAuto') },
+            { value: 'high', label: t('settings.perfHigh') },
+            { value: 'low', label: t('settings.perfLow') },
+          ]}
+          onChange={(v) => s.set('quality', v)}
+        />
+      </ListSection>
+
+      <ListSection ui={ui} title={t('settings.sectionSound')}>
+        <ToggleRow
+          ui={ui}
+          icon="volume-high"
+          label={t('settings.sound')}
+          value={s.sound}
+          onChange={(v) => s.set('sound', v)}
+        />
+        <ToggleRow
+          ui={ui}
+          icon="phone-portrait"
+          label={t('settings.vibration')}
+          value={s.vibration}
+          onChange={(v) => s.set('vibration', v)}
+        />
+      </ListSection>
+
+      <ListSection ui={ui} title={t('settings.sectionAccessibility')}>
+        <ToggleRow
+          ui={ui}
+          icon="eye"
+          label={t('settings.colorBlind')}
+          value={s.colorBlind}
+          onChange={(v) => s.set('colorBlind', v)}
+        />
+        <ChoiceRow<ReducedMotionSetting>
+          ui={ui}
+          icon="pause-circle"
+          label={t('settings.reducedMotion')}
+          value={s.reducedMotion}
+          options={[
+            { value: 'system', label: t('settings.motionSystem') },
+            { value: 'on', label: t('settings.motionOn') },
+            { value: 'off', label: t('settings.motionOff') },
+          ]}
+          onChange={(v) => s.set('reducedMotion', v)}
+        />
+      </ListSection>
+
+      <SettingsExtras />
+
+      <ListSection ui={ui} title={t('settings.sectionAbout')}>
+        {PRIVACY_URL ? (
+          <LinkRow
+            ui={ui}
+            icon="shield-checkmark"
+            label={t('settings.privacy')}
+            external
+            onPress={() => Linking.openURL(PRIVACY_URL)}
           />
-          <Button label={t('common.cancel')} variant="secondary" onPress={() => setReset(0)} />
-        </Overlay>
-      ) : null}
-    </SafeAreaView>
+        ) : null}
+        {TERMS_URL ? (
+          <LinkRow
+            ui={ui}
+            icon="document-text"
+            label={t('settings.terms')}
+            external
+            onPress={() => Linking.openURL(TERMS_URL)}
+          />
+        ) : null}
+        {SUPPORT_EMAIL ? (
+          <LinkRow
+            ui={ui}
+            icon="mail"
+            label={t('settings.support')}
+            external
+            onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=Mergely`)}
+          />
+        ) : null}
+      </ListSection>
+
+      <ListSection ui={ui} title={t('settings.sectionDanger')}>
+        <LinkRow
+          ui={ui}
+          icon="refresh-circle"
+          tone="danger"
+          label={t('settings.reset')}
+          onPress={() => setReset(1)}
+        />
+      </ListSection>
+
+      <Text style={[styles.version, { color: ui.textMuted }]}>
+        {t('settings.version', {
+          version: APP_VERSION,
+          build: Application.nativeBuildVersion ?? '-',
+        })}
+      </Text>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.paper },
-  scroll: { padding: space.l, gap: space.m, paddingBottom: space.xxl },
-  group: { gap: space.xs, paddingVertical: space.s },
-  body: { ...type.body, color: colors.inkSoft, textAlign: 'center' },
-  version: { ...type.small, color: colors.inkSoft, textAlign: 'center' },
+  content: { gap: space.xl - 4 },
+  version: { ...type.small, textAlign: 'center' },
   langList: { maxHeight: 420 },
+  langListContent: { gap: 2 },
+  langRow: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: space.l,
+    borderRadius: radius.m,
+  },
+  langText: { ...type.body },
+  langSelected: { fontWeight: '700' },
 });

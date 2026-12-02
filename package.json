@@ -27,6 +27,8 @@
     "gen:all": "yarn gen:assets && yarn gen:sounds && yarn sync:shared"
   },
   "dependencies": {
+    "@expo-google-fonts/dm-sans": "^0.4.2",
+    "@expo-google-fonts/grandstander": "^0.4.1",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-google-signin/google-signin": "^17.0.0",
@@ -36,6 +38,7 @@
     "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.22",
+    "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-linking": "~58.0.17",
     "expo-localization": "~58.0.5",
@@ -51,7 +54,7 @@
     "react": "19.3.0",
     "react-i18next": "^18.0.3",
     "react-native": "0.88.1",
-    "react-native-audio-api": "^1.0.2",
+    "react-native-audio-api": "1.0.1",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-google-mobile-ads": "^17.4.0",
     "react-native-purchases": "^12.1.0",

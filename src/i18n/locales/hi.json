@@ -110,7 +110,9 @@
     "claim": "लें",
     "claimDouble": "×2 लें (विज्ञापन)",
     "received": "तोहफ़ा मिल गया!",
-    "tomorrow": "अगला तोहफ़ा कल"
+    "tomorrow": "अगला तोहफ़ा कल",
+    "today": "आज",
+    "bigReward": "बड़ा इनाम"
   },
   "rewards": {
     "coins_one": "{{count}} सिक्का",
@@ -142,7 +144,8 @@
     "emptyBoard": "आज अभी तक कोई स्कोर नहीं। पहले बनें!",
     "offline": "ऑफ़लाइन: आखिरी सहेजा गया लीडरबोर्ड दिख रहा है।",
     "refresh": "रीफ़्रेश करें",
-    "unverified": "भेजा नहीं गया"
+    "unverified": "भेजा नहीं गया",
+    "streakStart": "स्ट्रीक शुरू करने के लिए आज खेलें"
   },
   "collection": {
     "title": "संग्रह",
@@ -213,13 +216,16 @@
     "testPurchase": "टेस्ट खरीदारी",
     "purchaseDone": "धन्यवाद!",
     "purchaseFailed": "खरीदारी पूरी नहीं हुई।",
+    "purchasePending": "भुगतान लंबित है। पूरा होते ही आपकी खरीदारी मिल जाएगी।",
+    "pendingComplete": "आपकी लंबित खरीदारी पूरी हो गई!",
     "guestWarning": "आप मेहमान के तौर पर खेल रहे हैं: साइन इन किए बिना ऐप हटाने पर खरीदे गए सिक्के खो जाएँगे।",
     "unavailable": "दुकान अभी उपलब्ध नहीं है।",
     "notEnoughTitle": "सिक्के कम हैं",
     "notEnoughBody": "आपको {{count}} और सिक्के चाहिए।",
     "goToShop": "दुकान",
     "terms": "शर्तें",
-    "privacy": "निजता"
+    "privacy": "निजता",
+    "bestValue": "सबसे फ़ायदेमंद"
   },
   "settings": {
     "title": "सेटिंग",
@@ -261,7 +267,13 @@
     "resetConfirmAction": "हाँ, रीसेट करें",
     "resetDone": "प्रगति रीसेट हो गई",
     "restartForLanguage": "लिखने की दिशा लागू करने के लिए ऐप फिर से शुरू करें।",
-    "version": "वर्शन {{version}} ({{build}})"
+    "version": "वर्शन {{version}} ({{build}})",
+    "sectionGeneral": "सामान्य",
+    "sectionSound": "ध्वनि और कंपन",
+    "sectionAccessibility": "सुलभता",
+    "sectionPurchases": "ख़रीदारी",
+    "sectionAbout": "जानकारी",
+    "sectionDanger": "ख़तरनाक क्षेत्र"
   },
   "auth": {
     "signedIn": "साइन इन हो गया",

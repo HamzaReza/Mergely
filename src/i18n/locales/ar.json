@@ -130,7 +130,9 @@
     "claim": "استلام",
     "claimDouble": "استلام ×2 (إعلان)",
     "received": "تم استلام الهدية!",
-    "tomorrow": "الهدية التالية غدًا"
+    "tomorrow": "الهدية التالية غدًا",
+    "today": "اليوم",
+    "bigReward": "جائزة كبرى"
   },
   "rewards": {
     "coins_zero": "{{count}} عملة",
@@ -190,7 +192,8 @@
     "emptyBoard": "لا نتائج بعد اليوم. كن الأول!",
     "offline": "غير متصل: تظهر آخر لوحة محفوظة.",
     "refresh": "تحديث",
-    "unverified": "لم تُرسل"
+    "unverified": "لم تُرسل",
+    "streakStart": "العب اليوم لتبدأ سلسلة"
   },
   "collection": {
     "title": "المجموعة",
@@ -261,13 +264,16 @@
     "testPurchase": "شراء تجريبي",
     "purchaseDone": "شكرًا لك!",
     "purchaseFailed": "لم تكتمل عملية الشراء.",
+    "purchasePending": "الدفع قيد الانتظار. ستصلك مشترياتك عند اكتماله.",
+    "pendingComplete": "اكتملت عملية الشراء المعلّقة!",
     "guestWarning": "أنت تلعب كضيف: تضيع العملات المشتراة إذا حذفت التطبيق قبل تسجيل الدخول.",
     "unavailable": "المتجر غير متاح الآن.",
     "notEnoughTitle": "العملات غير كافية",
     "notEnoughBody": "تحتاج إلى {{count}} عملة إضافية.",
     "goToShop": "المتجر",
     "terms": "الشروط",
-    "privacy": "الخصوصية"
+    "privacy": "الخصوصية",
+    "bestValue": "أفضل قيمة"
   },
   "settings": {
     "title": "الإعدادات",
@@ -309,7 +315,13 @@
     "resetConfirmAction": "نعم، أعد الضبط",
     "resetDone": "تمت إعادة ضبط التقدم",
     "restartForLanguage": "أعد تشغيل التطبيق لتطبيق اتجاه الكتابة.",
-    "version": "الإصدار {{version}} ({{build}})"
+    "version": "الإصدار {{version}} ({{build}})",
+    "sectionGeneral": "عام",
+    "sectionSound": "الصوت والاهتزاز",
+    "sectionAccessibility": "تسهيل الاستخدام",
+    "sectionPurchases": "المشتريات",
+    "sectionAbout": "حول",
+    "sectionDanger": "منطقة الخطر"
   },
   "auth": {
     "signedIn": "تم تسجيل الدخول",

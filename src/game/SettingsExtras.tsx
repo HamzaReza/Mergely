@@ -1,57 +1,77 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text } from 'react-native';
 
 import { deleteMyAccount, signOut } from '@/services/auth';
 import { useAuth } from '@/state/authStore';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
+import { InfoRow, LinkRow, ListSection } from '@/ui/List';
 import { Overlay } from '@/ui/Overlay';
-import { SignInButton } from '@/ui/SignInButton';
-import { showToast } from '@/ui/toast';
-import { colors, space, type } from '@/ui/tokens';
+import { useSignIn } from '@/ui/SignInButton';
+import { useUi } from '@/ui/theme';
+import { showToast } from '@/ui/toastStore';
 
 import { PurchaseSettings } from './PurchaseSettings';
 
 export function SettingsExtras() {
   const { t } = useTranslation();
+  const ui = useUi();
   const { status, user } = useAuth();
+  const { busy, signIn } = useSignIn();
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <>
       {status !== 'disabled' ? (
-        <Card style={styles.group}>
-          <Text style={styles.title}>{t('settings.account')}</Text>
+        <ListSection ui={ui} title={t('settings.account')}>
           {user ? (
-            <>
-              <Text style={styles.body}>
-                {t('settings.signedInAs', { name: user.displayName ?? user.email ?? '' })}
-              </Text>
-              <Button
-                label={t('settings.signOut')}
-                variant="secondary"
-                onPress={async () => {
-                  await signOut();
-                  showToast(t('auth.signedOut'));
-                }}
-              />
-              <Button
-                label={t('settings.deleteAccount')}
-                variant="ghost"
-                onPress={() => setConfirmDelete(true)}
-              />
-            </>
-          ) : (
-            <SignInButton variant="secondary" />
-          )}
-        </Card>
+            <InfoRow
+              ui={ui}
+              icon="person-circle"
+              text={t('settings.signedInAs', { name: user.displayName ?? user.email ?? '' })}
+            />
+          ) : null}
+          {user ? (
+            <LinkRow
+              ui={ui}
+              icon="log-out"
+              label={t('settings.signOut')}
+              onPress={async () => {
+                await signOut();
+                showToast(t('auth.signedOut'));
+              }}
+            />
+          ) : null}
+          {user ? (
+            <LinkRow
+              ui={ui}
+              icon="trash"
+              tone="danger"
+              label={t('settings.deleteAccount')}
+              onPress={() => setConfirmDelete(true)}
+            />
+          ) : null}
+          {!user ? (
+            <LinkRow
+              ui={ui}
+              icon="logo-google"
+              label={busy ? t('common.loading') : t('settings.signIn')}
+              disabled={busy}
+              onPress={() => void signIn()}
+            />
+          ) : null}
+        </ListSection>
       ) : null}
       <PurchaseSettings />
       {confirmDelete ? (
-        <Overlay title={t('settings.deleteTitle')} onBack={() => setConfirmDelete(false)}>
-          <Text style={styles.body}>{t('settings.deleteBody')}</Text>
+        <Overlay
+          title={t('settings.deleteTitle')}
+          message={t('settings.deleteBody')}
+          icon="trash"
+          iconTone="danger"
+          onBack={() => setConfirmDelete(false)}
+        >
           <Button
             label={t('settings.deleteAction')}
+            variant="destructive"
             onPress={async () => {
               setConfirmDelete(false);
               showToast(t((await deleteMyAccount()) ? 'settings.deleted' : 'auth.failed'));
@@ -59,7 +79,7 @@ export function SettingsExtras() {
           />
           <Button
             label={t('common.cancel')}
-            variant="secondary"
+            variant="ghost"
             onPress={() => setConfirmDelete(false)}
           />
         </Overlay>
@@ -67,9 +87,3 @@ export function SettingsExtras() {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  group: { gap: space.s },
-  title: { ...type.heading, color: colors.ink },
-  body: { ...type.body, color: colors.inkSoft },
-});

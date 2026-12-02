@@ -105,7 +105,9 @@
     "claim": "Ambil",
     "claimDouble": "Ambil ×2 (iklan)",
     "received": "Hadiah diterima!",
-    "tomorrow": "Hadiah berikutnya besok"
+    "tomorrow": "Hadiah berikutnya besok",
+    "today": "Hari ini",
+    "bigReward": "Hadiah besar"
   },
   "rewards": {
     "coins_other": "{{count}} koin",
@@ -130,7 +132,8 @@
     "emptyBoard": "Belum ada skor hari ini. Jadilah yang pertama!",
     "offline": "Offline: menampilkan papan terakhir yang tersimpan.",
     "refresh": "Muat ulang",
-    "unverified": "Belum dikirim"
+    "unverified": "Belum dikirim",
+    "streakStart": "Main hari ini untuk memulai rangkaian"
   },
   "collection": {
     "title": "Koleksi",
@@ -201,13 +204,16 @@
     "testPurchase": "PEMBELIAN UJI",
     "purchaseDone": "Terima kasih!",
     "purchaseFailed": "Pembelian tidak berhasil.",
+    "purchasePending": "Pembayaran tertunda. Pembelianmu masuk setelah pembayaran selesai.",
+    "pendingComplete": "Pembelianmu yang tertunda sudah selesai!",
     "guestWarning": "Kamu bermain sebagai tamu: koin yang dibeli sekarang hilang jika aplikasi dihapus sebelum masuk.",
     "unavailable": "Toko sedang tidak tersedia.",
     "notEnoughTitle": "Koin tidak cukup",
     "notEnoughBody": "Kamu butuh {{count}} koin lagi.",
     "goToShop": "Toko",
     "terms": "Ketentuan",
-    "privacy": "Privasi"
+    "privacy": "Privasi",
+    "bestValue": "Paling hemat"
   },
   "settings": {
     "title": "Pengaturan",
@@ -249,7 +255,13 @@
     "resetConfirmAction": "Ya, atur ulang",
     "resetDone": "Progres diatur ulang",
     "restartForLanguage": "Mulai ulang aplikasi untuk menerapkan arah tulisan.",
-    "version": "Versi {{version}} ({{build}})"
+    "version": "Versi {{version}} ({{build}})",
+    "sectionGeneral": "Umum",
+    "sectionSound": "Suara dan getar",
+    "sectionAccessibility": "Aksesibilitas",
+    "sectionPurchases": "Pembelian",
+    "sectionAbout": "Tentang",
+    "sectionDanger": "Zona berbahaya"
   },
   "auth": {
     "signedIn": "Berhasil masuk",

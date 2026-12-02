@@ -105,7 +105,9 @@
     "claim": "受け取る",
     "claimDouble": "2倍で受け取る（広告）",
     "received": "ギフトを受け取りました！",
-    "tomorrow": "次のギフトはまた明日"
+    "tomorrow": "次のギフトはまた明日",
+    "today": "今日",
+    "bigReward": "ビッグ報酬"
   },
   "rewards": {
     "coins_other": "{{count}}コイン",
@@ -130,7 +132,8 @@
     "emptyBoard": "今日のスコアはまだありません。一番乗りしよう！",
     "offline": "オフライン：最後に保存したランキングを表示しています。",
     "refresh": "更新",
-    "unverified": "未送信"
+    "unverified": "未送信",
+    "streakStart": "今日プレイして連続記録をスタート"
   },
   "collection": {
     "title": "コレクション",
@@ -201,13 +204,16 @@
     "testPurchase": "テスト購入",
     "purchaseDone": "ありがとうございます！",
     "purchaseFailed": "購入を完了できませんでした。",
+    "purchasePending": "お支払いが保留中です。完了すると購入アイテムが届きます。",
+    "pendingComplete": "保留中の購入が完了しました！",
     "guestWarning": "ゲストでプレイ中です。サインイン前にアプリを削除すると、購入したコインは失われます。",
     "unavailable": "現在ショップはご利用いただけません。",
     "notEnoughTitle": "コインが足りません",
     "notEnoughBody": "あと{{count}}コイン必要です。",
     "goToShop": "ショップ",
     "terms": "利用規約",
-    "privacy": "プライバシー"
+    "privacy": "プライバシー",
+    "bestValue": "いちばんお得"
   },
   "settings": {
     "title": "設定",
@@ -249,7 +255,13 @@
     "resetConfirmAction": "はい、リセット",
     "resetDone": "進行状況をリセットしました",
     "restartForLanguage": "文字の向きを反映するにはアプリを再起動してください。",
-    "version": "バージョン {{version}}（{{build}}）"
+    "version": "バージョン {{version}}（{{build}}）",
+    "sectionGeneral": "一般",
+    "sectionSound": "サウンドと振動",
+    "sectionAccessibility": "アクセシビリティ",
+    "sectionPurchases": "購入",
+    "sectionAbout": "このアプリについて",
+    "sectionDanger": "危険な操作"
   },
   "auth": {
     "signedIn": "サインインしました",

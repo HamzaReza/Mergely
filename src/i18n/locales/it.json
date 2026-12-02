@@ -115,7 +115,9 @@
     "claim": "Riscuoti",
     "claimDouble": "Riscuoti ×2 (annuncio)",
     "received": "Regalo ricevuto!",
-    "tomorrow": "Prossimo regalo domani"
+    "tomorrow": "Prossimo regalo domani",
+    "today": "Oggi",
+    "bigReward": "Premio grande"
   },
   "rewards": {
     "coins_one": "{{count}} moneta",
@@ -154,7 +156,8 @@
     "emptyBoard": "Ancora nessun punteggio oggi. Sii il primo!",
     "offline": "Offline: ultima classifica salvata.",
     "refresh": "Aggiorna",
-    "unverified": "Non inviato"
+    "unverified": "Non inviato",
+    "streakStart": "Gioca oggi per iniziare una serie"
   },
   "collection": {
     "title": "Collezione",
@@ -225,13 +228,16 @@
     "testPurchase": "ACQUISTO DI PROVA",
     "purchaseDone": "Grazie!",
     "purchaseFailed": "L'acquisto non è andato a buon fine.",
+    "purchasePending": "Pagamento in sospeso. L'acquisto arriverà appena sarà completato.",
+    "pendingComplete": "Il tuo acquisto in sospeso è stato completato!",
     "guestWarning": "Stai giocando come ospite: le monete acquistate vanno perse se elimini l'app prima di accedere.",
     "unavailable": "Il negozio non è disponibile al momento.",
     "notEnoughTitle": "Monete insufficienti",
     "notEnoughBody": "Ti mancano {{count}} monete.",
     "goToShop": "Negozio",
     "terms": "Termini",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "bestValue": "Più conveniente"
   },
   "settings": {
     "title": "Impostazioni",
@@ -273,7 +279,13 @@
     "resetConfirmAction": "Sì, azzera",
     "resetDone": "Progressi azzerati",
     "restartForLanguage": "Riavvia l'app per applicare la direzione del testo.",
-    "version": "Versione {{version}} ({{build}})"
+    "version": "Versione {{version}} ({{build}})",
+    "sectionGeneral": "Generali",
+    "sectionSound": "Suono e vibrazione",
+    "sectionAccessibility": "Accessibilità",
+    "sectionPurchases": "Acquisti",
+    "sectionAbout": "Informazioni",
+    "sectionDanger": "Zona pericolosa"
   },
   "auth": {
     "signedIn": "Accesso eseguito",

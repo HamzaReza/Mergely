@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useToast } from './toast';
-import { colors, radius, space, type } from './tokens';
+import { Text } from './Text';
+import { shadow, useUi } from './theme';
+import { useToast } from './toastStore';
+import { radius, space, type } from './tokens';
 
 const TOAST_MS = 2200;
 
@@ -12,6 +14,7 @@ const TOAST_MS = 2200;
 export function ToastHost() {
   const { message, id, clear } = useToast();
   const insets = useSafeAreaInsets();
+  const ui = useUi();
   useEffect(() => {
     if (!message) return undefined;
     const t = setTimeout(() => clear(id), TOAST_MS);
@@ -24,9 +27,13 @@ export function ToastHost() {
         key={id}
         entering={FadeInUp.duration(180)}
         exiting={FadeOutUp.duration(150)}
-        style={styles.toast}
+        style={[styles.toast, { backgroundColor: ui.dark ? '#FFF1E2' : '#3B2A1A' }, shadow(ui, 2)]}
       >
-        <Text style={styles.text} accessibilityLiveRegion="polite" accessibilityRole="alert">
+        <Text
+          style={[styles.text, { color: ui.dark ? '#3B2A1A' : '#FFFFFF' }]}
+          accessibilityLiveRegion="polite"
+          accessibilityRole="alert"
+        >
           {message}
         </Text>
       </Animated.View>
@@ -37,11 +44,10 @@ export function ToastHost() {
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   toast: {
-    backgroundColor: colors.ink,
     borderRadius: radius.pill,
-    paddingHorizontal: space.l,
-    paddingVertical: space.s + 2,
+    paddingHorizontal: space.l + 2,
+    paddingVertical: space.s + 4,
     maxWidth: '90%',
   },
-  text: { ...type.label, color: '#FFFFFF', textAlign: 'center' },
+  text: { ...type.label, fontWeight: '700', textAlign: 'center' },
 });

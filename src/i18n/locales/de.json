@@ -110,7 +110,9 @@
     "claim": "Abholen",
     "claimDouble": "×2 abholen (Werbung)",
     "received": "Geschenk erhalten!",
-    "tomorrow": "Nächstes Geschenk morgen"
+    "tomorrow": "Nächstes Geschenk morgen",
+    "today": "Heute",
+    "bigReward": "Großer Preis"
   },
   "rewards": {
     "coins_one": "{{count}} Münze",
@@ -142,7 +144,8 @@
     "emptyBoard": "Heute noch keine Ergebnisse. Sei die oder der Erste!",
     "offline": "Offline: zuletzt gespeicherte Bestenliste.",
     "refresh": "Aktualisieren",
-    "unverified": "Nicht eingereicht"
+    "unverified": "Nicht eingereicht",
+    "streakStart": "Spiel heute und starte eine Serie"
   },
   "collection": {
     "title": "Sammlung",
@@ -213,13 +216,16 @@
     "testPurchase": "TESTKAUF",
     "purchaseDone": "Danke!",
     "purchaseFailed": "Der Kauf hat nicht geklappt.",
+    "purchasePending": "Zahlung ausstehend. Dein Kauf kommt an, sobald sie abgeschlossen ist.",
+    "pendingComplete": "Dein ausstehender Kauf ist abgeschlossen!",
     "guestWarning": "Du spielst als Gast: Gekaufte Münzen gehen verloren, wenn du die App vor der Anmeldung löschst.",
     "unavailable": "Der Shop ist gerade nicht verfügbar.",
     "notEnoughTitle": "Nicht genug Münzen",
     "notEnoughBody": "Dir fehlen {{count}} Münzen.",
     "goToShop": "Shop",
     "terms": "Bedingungen",
-    "privacy": "Datenschutz"
+    "privacy": "Datenschutz",
+    "bestValue": "Bestes Angebot"
   },
   "settings": {
     "title": "Einstellungen",
@@ -261,7 +267,13 @@
     "resetConfirmAction": "Ja, zurücksetzen",
     "resetDone": "Fortschritt zurückgesetzt",
     "restartForLanguage": "Starte die App neu, um die Schreibrichtung zu übernehmen.",
-    "version": "Version {{version}} ({{build}})"
+    "version": "Version {{version}} ({{build}})",
+    "sectionGeneral": "Allgemein",
+    "sectionSound": "Ton und Vibration",
+    "sectionAccessibility": "Barrierefreiheit",
+    "sectionPurchases": "Käufe",
+    "sectionAbout": "Info",
+    "sectionDanger": "Gefahrenbereich"
   },
   "auth": {
     "signedIn": "Angemeldet",

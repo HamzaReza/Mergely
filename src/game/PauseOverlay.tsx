@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useSettings } from '@/state/settingsStore';
 import { Button } from '@/ui/Button';
+import { ToggleRow } from '@/ui/List';
 import { Overlay } from '@/ui/Overlay';
-import { Toggle } from '@/ui/Toggle';
-import { colors, space, type } from '@/ui/tokens';
+import { surfaceColors, useUi } from '@/ui/theme';
+import { radius, space } from '@/ui/tokens';
 
 interface Props {
   onResume: () => void;
@@ -16,6 +17,7 @@ interface Props {
 
 export function PauseOverlay({ onResume, onRestart, onHome }: Props) {
   const { t } = useTranslation();
+  const ui = useUi();
   const sound = useSettings((s) => s.sound);
   const vibration = useSettings((s) => s.vibration);
   const set = useSettings((s) => s.set);
@@ -23,25 +25,63 @@ export function PauseOverlay({ onResume, onRestart, onHome }: Props) {
 
   if (confirm) {
     return (
-      <Overlay title={t('game.restartConfirmTitle')} onBack={() => setConfirm(false)}>
-        <Text style={styles.body}>{t('game.restartConfirmBody')}</Text>
-        <Button label={t('game.restartConfirmAction')} onPress={onRestart} />
+      <Overlay
+        title={t('game.restartConfirmTitle')}
+        message={t('game.restartConfirmBody')}
+        icon="refresh"
+        iconTone="danger"
+        onBack={() => setConfirm(false)}
+      >
+        {/* The action is "Restart", distinct from the "Start over?" title. */}
         <Button
-          label={t('game.keepPlaying')}
-          variant="secondary"
-          onPress={() => setConfirm(false)}
+          label={t('common.restart')}
+          variant="destructive"
+          icon="refresh"
+          onPress={onRestart}
         />
+        <Button label={t('game.keepPlaying')} variant="ghost" onPress={() => setConfirm(false)} />
       </Overlay>
     );
   }
   return (
-    <Overlay title={t('game.paused')} onBack={onResume}>
-      <Button label={t('common.resume')} onPress={onResume} />
-      <Button label={t('common.restart')} variant="secondary" onPress={() => setConfirm(true)} />
-      <Button label={t('common.home')} variant="secondary" onPress={onHome} />
-      <View style={styles.toggles}>
-        <Toggle label={t('game.sound')} value={sound} onChange={(v) => set('sound', v)} />
-        <Toggle
+    <Overlay title={t('game.paused')} icon="pause" onBack={onResume}>
+      <Button label={t('common.resume')} icon="play" onPress={onResume} />
+      <View style={styles.pair}>
+        <Button
+          label={t('common.home')}
+          variant="secondary"
+          size="md"
+          icon="home"
+          style={styles.half}
+          onPress={onHome}
+        />
+        <Button
+          label={t('common.restart')}
+          variant="destructive"
+          soft
+          size="md"
+          icon="refresh"
+          style={styles.half}
+          onPress={() => setConfirm(true)}
+        />
+      </View>
+      <View
+        style={[
+          styles.toggles,
+          { backgroundColor: ui.sunken, borderColor: surfaceColors(ui).hairline },
+        ]}
+      >
+        <ToggleRow
+          ui={ui}
+          icon="volume-high"
+          label={t('game.sound')}
+          value={sound}
+          onChange={(v) => set('sound', v)}
+        />
+        <View style={[styles.line, { backgroundColor: surfaceColors(ui).hairline }]} />
+        <ToggleRow
+          ui={ui}
+          icon="phone-portrait"
           label={t('game.vibration')}
           value={vibration}
           onChange={(v) => set('vibration', v)}
@@ -52,11 +92,13 @@ export function PauseOverlay({ onResume, onRestart, onHome }: Props) {
 }
 
 const styles = StyleSheet.create({
-  body: { ...type.body, color: colors.inkSoft, textAlign: 'center', marginBottom: space.s },
+  pair: { flexDirection: 'row', gap: space.m },
+  half: { flex: 1 },
   toggles: {
     marginTop: space.s,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: space.s,
+    borderRadius: radius.m,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    overflow: 'hidden',
   },
+  line: { height: StyleSheet.hairlineWidth * 2, marginStart: space.l + 34 + space.m },
 });

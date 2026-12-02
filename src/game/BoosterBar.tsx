@@ -1,12 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ECONOMY } from '@/config/economy';
 import { BAR_HEIGHT, SIDE_MARGIN, type Layout } from '@/render/layout';
 import { useProgress } from '@/state/progressStore';
-import { TOUCH, colors, radius, space, type } from '@/ui/tokens';
+import { Coin } from '@/ui/Coin';
+import { Raised } from '@/ui/Raised';
+import { Text } from '@/ui/Text';
+import { DARK_UI, LIGHT_UI, shadow } from '@/ui/theme';
+import { colors, radius, space, withAlpha } from '@/ui/tokens';
 
 import { boosterCost, stockOf, type Booster } from './boosters';
 
@@ -15,18 +19,26 @@ const ICONS: Record<Booster, ComponentProps<typeof Ionicons>['name']> = {
   shake: 'pulse',
   reroll: 'shuffle',
 };
+const HUES: Record<Booster, string> = {
+  hammer: '#E03131',
+  shake: '#7048E8',
+  reroll: '#1C7ED6',
+};
 
 interface Props {
   layout: Layout;
   used: Record<Booster, number>;
   hammerActive: boolean;
   disabled: boolean;
+  /** Dark board theme: dark buttons. */
+  dark?: boolean;
   onUse: (b: Booster) => void;
 }
 
-export function BoosterBar({ layout, used, hammerActive, disabled, onUse }: Props) {
+export function BoosterBar({ layout, used, hammerActive, disabled, dark, onUse }: Props) {
   const { t } = useTranslation();
   const progress = useProgress();
+  const ui = dark ? DARK_UI : LIGHT_UI;
   return (
     <View style={[styles.bar, { top: layout.barTop, height: BAR_HEIGHT }]} pointerEvents="box-none">
       {(['hammer', 'shake', 'reroll'] as Booster[]).map((b) => {
@@ -38,27 +50,55 @@ export function BoosterBar({ layout, used, hammerActive, disabled, onUse }: Prop
             : t('boosters.price', { price: boosterCost(b) });
         const active = b === 'hammer' && hammerActive;
         const off = disabled || left <= 0;
+        const ink = active ? '#FFFFFF' : ui.text;
         return (
-          <Pressable
+          <Raised
             key={b}
             onPress={() => onUse(b)}
             disabled={off}
             accessibilityRole="button"
             accessibilityLabel={t(`boosters.${b}Label`, { detail })}
             accessibilityState={{ disabled: off, selected: active }}
-            style={({ pressed }) => [
-              styles.btn,
-              active && styles.active,
-              off && styles.off,
-              pressed && styles.pressed,
-            ]}
+            face={active ? ui.danger : ui.surface}
+            lip={active ? ui.dangerLip : ui.surfaceLip}
+            radius={radius.m + 2}
+            lipStyle={shadow(ui, 1)}
+            style={[styles.btn, off && styles.off]}
+            faceStyle={[styles.face, { borderColor: active ? ui.danger : ui.surfaceLip }]}
           >
-            <Ionicons name={ICONS[b]} size={26} color={active ? '#FFFFFF' : colors.ink} />
-            <Text style={[styles.label, active && styles.activeText]}>{t(`boosters.${b}`)}</Text>
-            <View style={[styles.badge, stock === 0 && styles.priceBadge]}>
-              <Text style={styles.badgeText}>{stock > 0 ? stock : boosterCost(b)}</Text>
+            <View
+              style={[
+                styles.icon,
+                { backgroundColor: active ? 'rgba(255,255,255,0.2)' : withAlpha(HUES[b], 0.14) },
+              ]}
+            >
+              <Ionicons name={ICONS[b]} size={22} color={active ? '#FFFFFF' : HUES[b]} />
             </View>
-          </Pressable>
+            <Text
+              font="display"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={[styles.label, { color: ink }]}
+            >
+              {t(`boosters.${b}`)}
+            </Text>
+            {stock > 0 ? (
+              <View style={[styles.badge, { backgroundColor: ui.accent, borderColor: ui.surface }]}>
+                <Text style={styles.badgeText}>{stock}</Text>
+              </View>
+            ) : (
+              <View
+                style={[
+                  styles.badge,
+                  styles.price,
+                  { backgroundColor: colors.goldLight, borderColor: ui.surface },
+                ]}
+              >
+                <Coin size={13} />
+                <Text style={[styles.badgeText, { color: colors.ink }]}>{boosterCost(b)}</Text>
+              </View>
+            )}
+          </Raised>
         );
       })}
     </View>
@@ -73,36 +113,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space.l,
+    gap: space.m,
   },
-  btn: {
-    width: 84,
-    minHeight: TOUCH + 20,
-    borderRadius: radius.m,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderWidth: 1.5,
-    borderColor: colors.border,
+  btn: { flex: 1, maxWidth: 104 },
+  face: {
+    minHeight: 64,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: space.xs,
+    gap: 2,
+    paddingVertical: space.xs + 2,
+    paddingHorizontal: space.xs,
+    borderWidth: 1,
   },
-  active: { backgroundColor: colors.danger, borderColor: colors.danger },
-  activeText: { color: '#FFFFFF' },
-  off: { opacity: 0.4 },
-  pressed: { transform: [{ scale: 0.95 }] },
-  label: { ...type.small, color: colors.ink, fontWeight: '700' },
+  off: { opacity: 0.45 },
+  icon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: { fontSize: 14, fontWeight: '700' },
   badge: {
     position: 'absolute',
-    top: -8,
-    right: -8,
-    minWidth: 26,
-    height: 26,
-    borderRadius: 13,
+    top: -9,
+    right: -7,
+    minWidth: 24,
+    height: 24,
+    borderRadius: 12,
     paddingHorizontal: 6,
-    backgroundColor: colors.primary,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  priceBadge: { backgroundColor: colors.gold },
-  badgeText: { ...type.small, color: '#FFFFFF', fontWeight: '800' },
+  price: { flexDirection: 'row', gap: 3, paddingHorizontal: 5 },
+  badgeText: { fontSize: 12, fontWeight: '800', color: '#FFFFFF', fontVariant: ['tabular-nums'] },
 });

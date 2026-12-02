@@ -110,7 +110,9 @@
     "claim": "Claim",
     "claimDouble": "Claim ×2 (ad)",
     "received": "Gift received!",
-    "tomorrow": "Next gift tomorrow"
+    "tomorrow": "Next gift tomorrow",
+    "today": "Today",
+    "bigReward": "Big reward"
   },
   "rewards": {
     "coins_one": "{{count}} coin",
@@ -142,7 +144,8 @@
     "emptyBoard": "No scores yet today. Be the first!",
     "offline": "Offline: showing the last saved board.",
     "refresh": "Refresh",
-    "unverified": "Not submitted"
+    "unverified": "Not submitted",
+    "streakStart": "Play today to start a streak"
   },
   "collection": {
     "title": "Collection",
@@ -213,13 +216,16 @@
     "testPurchase": "TEST PURCHASE",
     "purchaseDone": "Thank you!",
     "purchaseFailed": "The purchase didn't go through.",
+    "purchasePending": "Payment pending. Your purchase arrives once it's complete.",
+    "pendingComplete": "Your pending purchase is complete!",
     "guestWarning": "You're playing as a guest: coins bought now are lost if you delete the app before signing in.",
     "unavailable": "The shop is not available right now.",
     "notEnoughTitle": "Not enough coins",
     "notEnoughBody": "You need {{count}} more coins.",
     "goToShop": "Shop",
     "terms": "Terms",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "bestValue": "Best value"
   },
   "settings": {
     "title": "Settings",
@@ -261,7 +267,13 @@
     "resetConfirmAction": "Yes, reset",
     "resetDone": "Progress reset",
     "restartForLanguage": "Restart the app to apply the layout direction.",
-    "version": "Version {{version}} ({{build}})"
+    "version": "Version {{version}} ({{build}})",
+    "sectionGeneral": "General",
+    "sectionSound": "Sound and feel",
+    "sectionAccessibility": "Accessibility",
+    "sectionPurchases": "Purchases",
+    "sectionAbout": "About",
+    "sectionDanger": "Danger zone"
   },
   "auth": {
     "signedIn": "Signed in",

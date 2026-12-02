@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
+
+import { TIER_COUNT } from '@shared/sim';
 
 import { HomeExtras } from '@/game/HomeExtras';
 import { isResumable } from '@/game/controller';
@@ -13,19 +14,37 @@ import { GiftSheet } from '@/game/GiftSheet';
 import { NotificationPrompt } from '@/game/NotificationPrompt';
 import { useGameStore } from '@/state/gameStore';
 import { useProgress } from '@/state/progressStore';
+import { useBrandTitleFont } from '@/ui/brandFont';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { CoinBadge } from '@/ui/CoinBadge';
-import { FruitIcon } from '@/ui/FruitIcon';
+import { CountBadge } from '@/ui/CountBadge';
+import { FruitHero } from '@/ui/FruitHero';
 import { IconButton } from '@/ui/IconButton';
+import { ProgressBar } from '@/ui/ProgressBar';
 import { rewardText } from '@/ui/rewardText';
-import { showToast } from '@/ui/toast';
-import { colors, radius, space, type } from '@/ui/tokens';
+import { Screen } from '@/ui/Screen';
+import { Text } from '@/ui/Text';
+import { useUi, type ThemeUi } from '@/ui/theme';
+import { showToast } from '@/ui/toastStore';
+import { colors, radius, space, type, withAlpha } from '@/ui/tokens';
 import { localDateKey } from '@/utils/date';
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+/** Icon colours of the Home tiles: one fruit-bright hue per feature. */
+const TILE_HUES = {
+  missions: '#2F9E44',
+  collection: '#D6336C',
+  themes: '#1C7ED6',
+  shop: '#E8590C',
+} as const;
 
 export default function Home() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  const ui = useUi();
+  const brandFont = useBrandTitleFont();
   const p = useProgress();
   const saved = useGameStore((s) => s.saved);
   const [today, setToday] = useState(localDateKey);
@@ -57,7 +76,16 @@ export default function Home() {
   const gift = giftAvailable(p, today);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
+    <Screen
+      contentStyle={styles.content}
+      overlay={
+        giftOpen ? (
+          <GiftSheet today={today} onClose={() => setGiftOpen(false)} />
+        ) : (
+          <NotificationPrompt />
+        )
+      }
+    >
       <View style={styles.topRow}>
         <CoinBadge onPress={() => router.push('/shop')} />
         <IconButton
@@ -66,191 +94,286 @@ export default function Home() {
           onPress={() => router.push('/settings')}
         />
       </View>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={styles.hero}>
-          <View style={styles.fruitRow} importantForAccessibility="no-hide-descendants">
-            {[0, 3, 6, 10].map((tier) => (
-              <FruitIcon key={tier} tier={tier} size={44 + tier * 2} />
-            ))}
-          </View>
-          <Text style={styles.logo} accessibilityRole="header">
-            Mergely
-          </Text>
-          <Text style={styles.tagline}>{t('home.tagline')}</Text>
-          {p.bestScore > 0 ? (
-            <Text style={styles.best}>{t('home.best', { score: fmt.format(p.bestScore) })}</Text>
-          ) : null}
-        </View>
 
-        {canResume ? (
-          <Card
-            onPress={() => router.push('/game')}
-            accessibilityLabel={t('home.resumeBanner')}
-            style={styles.resume}
-          >
-            <Ionicons name="play-circle" size={28} color={colors.primary} />
-            <Text style={styles.cardTitle}>{t('home.resumeBanner')}</Text>
-          </Card>
-        ) : null}
-
-        <View style={styles.actions}>
-          <Button
-            label={canResume ? t('home.continue') : t('home.play')}
-            onPress={() => router.push('/game')}
-          />
-          {canResume ? (
-            <Button
-              label={t('home.newGame')}
-              variant="secondary"
-              onPress={() => {
-                useGameStore.getState().setSaved(null);
-                router.push('/game');
-              }}
-            />
-          ) : null}
-        </View>
-
-        <Card
-          onPress={() => router.push('/daily')}
-          accessibilityLabel={`${t('home.daily')}. ${dailyDone ? t('home.dailyDone') : t('home.dailyPlay')}. ${t('home.streak', { count: streak })}`}
-          style={styles.daily}
+      <View style={styles.hero}>
+        <FruitHero />
+        <Text
+          accessibilityRole="header"
+          style={[styles.logo, brandFont, { color: ui.accent, textShadowColor: ui.accentLip }]}
         >
-          <Ionicons name="flame" size={34} color={streak > 0 ? colors.primary : colors.inkSoft} />
-          <View style={styles.flex}>
-            <Text style={styles.cardTitle}>{t('home.daily')}</Text>
-            <Text style={styles.cardSub}>{t('home.streak', { count: streak })}</Text>
-          </View>
-          <View style={[styles.pill, dailyDone && styles.pillDone]}>
-            <Text style={styles.pillText}>
-              {dailyDone ? t('home.dailyDone') : t('home.dailyPlay')}
+          Mergely
+        </Text>
+        <Text style={[styles.tagline, { color: ui.textMuted }]}>{t('home.tagline')}</Text>
+        {p.bestScore > 0 ? (
+          <View
+            style={[styles.best, { backgroundColor: withAlpha(colors.gold, ui.dark ? 0.16 : 0.2) }]}
+          >
+            <Ionicons name="trophy" size={16} color={ui.goldText} />
+            <Text font="display" style={[styles.bestText, { color: ui.text }]}>
+              {t('home.best', { score: fmt.format(p.bestScore) })}
             </Text>
           </View>
-        </Card>
+        ) : null}
+      </View>
 
-        <HomeExtras />
+      <View style={styles.actions}>
+        <Button
+          label={canResume ? t('home.continue') : t('home.play')}
+          icon="play"
+          onPress={() => router.push('/game')}
+        />
+        {canResume ? (
+          <Button
+            label={t('home.newGame')}
+            variant="secondary"
+            size="md"
+            icon="refresh"
+            onPress={() => {
+              useGameStore.getState().setSaved(null);
+              router.push('/game');
+            }}
+          />
+        ) : null}
+      </View>
 
-        <View style={styles.grid}>
+      <Card
+        onPress={() => router.push('/daily')}
+        accessibilityLabel={`${t('home.daily')}. ${dailyDone ? t('home.dailyDone') : t('home.dailyPlay')}. ${t('home.streak', { count: streak })}`}
+        elevation={2}
+        style={styles.daily}
+      >
+        <View
+          style={[
+            styles.dailyIcon,
+            { backgroundColor: streak > 0 ? ui.accent : withAlpha(ui.accent, 0.14) },
+          ]}
+        >
+          <Ionicons name="flame" size={30} color={streak > 0 ? ui.onAccent : ui.accentText} />
+        </View>
+        <View style={styles.flex}>
+          <Text font="display" style={[styles.cardTitle, { color: ui.text }]}>
+            {t('home.daily')}
+          </Text>
+          <Text style={[styles.cardSub, { color: ui.textMuted }]} numberOfLines={2}>
+            {streak > 0 ? t('home.streak', { count: streak }) : t('daily.streakStart')}
+          </Text>
+        </View>
+        <View
+          style={[
+            styles.pill,
+            { backgroundColor: dailyDone ? withAlpha(ui.success, 0.16) : ui.accent },
+          ]}
+        >
+          <Text
+            font="display"
+            style={[styles.pillText, { color: dailyDone ? ui.success : ui.onAccent }]}
+          >
+            {dailyDone ? t('home.dailyDone') : t('home.dailyPlay')}
+          </Text>
+        </View>
+      </Card>
+
+      <Card
+        onPress={() => setGiftOpen(true)}
+        accessibilityLabel={t('home.gift')}
+        tone={gift ? 'gold' : 'plain'}
+        style={styles.gift}
+      >
+        <View
+          style={[
+            styles.giftIcon,
+            { backgroundColor: gift ? colors.gold : withAlpha(colors.gold, ui.dark ? 0.16 : 0.2) },
+          ]}
+        >
+          <Ionicons name="gift" size={22} color={gift ? colors.ink : ui.goldText} />
+        </View>
+        <View style={styles.flex}>
+          <Text font="display" style={[styles.giftTitle, { color: ui.text }]}>
+            {t('home.gift')}
+          </Text>
+          <Text style={[styles.cardSub, { color: ui.textMuted }]} numberOfLines={1}>
+            {gift ? t('home.giftReady') : t('gift.tomorrow')}
+          </Text>
+        </View>
+        {gift ? (
+          <View style={[styles.claimChip, { backgroundColor: colors.gold }]}>
+            <Text font="display" style={[styles.pillText, { color: colors.ink }]}>
+              {t('gift.claim')}
+            </Text>
+          </View>
+        ) : (
+          <Ionicons
+            name={i18n.dir() === 'rtl' ? 'chevron-back' : 'chevron-forward'}
+            size={20}
+            color={ui.textMuted}
+          />
+        )}
+      </Card>
+
+      <HomeExtras />
+
+      <View style={styles.grid}>
+        <View style={styles.gridRow}>
           <Tile
+            ui={ui}
             icon="checkbox"
+            hue={TILE_HUES.missions}
             label={t('home.missions')}
             badge={claimable}
             onPress={() => router.push('/missions')}
           />
           <Tile
+            ui={ui}
             icon="albums"
+            hue={TILE_HUES.collection}
             label={t('home.collection')}
-            sub={`${discovered}/11`}
+            sub={`${discovered}/${TIER_COUNT}`}
+            progress={discovered / TIER_COUNT}
             onPress={() => router.push('/collection')}
           />
+        </View>
+        <View style={styles.gridRow}>
           <Tile
-            icon="gift"
-            label={t('home.gift')}
-            badge={gift ? 1 : 0}
-            highlight={gift}
-            onPress={() => setGiftOpen(true)}
-          />
-          <Tile
+            ui={ui}
             icon="color-palette"
+            hue={TILE_HUES.themes}
             label={t('home.themes')}
             onPress={() => router.push('/themes')}
           />
-          <Tile icon="cart" label={t('home.shop')} onPress={() => router.push('/shop')} />
+          <Tile
+            ui={ui}
+            icon="cart"
+            hue={TILE_HUES.shop}
+            label={t('home.shop')}
+            onPress={() => router.push('/shop')}
+          />
         </View>
-      </ScrollView>
-      {giftOpen ? (
-        <GiftSheet today={today} onClose={() => setGiftOpen(false)} />
-      ) : (
-        <NotificationPrompt />
-      )}
-    </SafeAreaView>
+      </View>
+    </Screen>
   );
 }
 
 function Tile({
+  ui,
   icon,
+  hue,
   label,
   sub,
+  progress,
   badge = 0,
-  highlight,
   onPress,
 }: {
-  icon: React.ComponentProps<typeof Ionicons>['name'];
+  ui: ThemeUi;
+  icon: IconName;
+  hue: string;
   label: string;
   sub?: string;
+  progress?: number;
   badge?: number;
-  highlight?: boolean;
   onPress: () => void;
 }) {
   return (
     <Card
       onPress={onPress}
       accessibilityLabel={sub ? `${label}, ${sub}` : label}
-      style={[styles.tile, highlight && styles.tileHot]}
+      containerStyle={styles.tileBox}
+      style={styles.tile}
     >
-      <Ionicons name={icon} size={28} color={colors.primary} />
-      <Text style={styles.tileLabel} numberOfLines={1}>
-        {label}
-      </Text>
-      {sub ? <Text style={styles.cardSub}>{sub}</Text> : null}
-      {badge > 0 ? (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{badge}</Text>
-        </View>
-      ) : null}
+      <View style={[styles.tileIcon, { backgroundColor: withAlpha(hue, ui.dark ? 0.24 : 0.14) }]}>
+        <Ionicons name={icon} size={24} color={hue} />
+      </View>
+      <View style={styles.tileTexts}>
+        <Text font="display" style={[styles.tileLabel, { color: ui.text }]} numberOfLines={1}>
+          {label}
+        </Text>
+        {sub ? <Text style={[styles.tileSub, { color: ui.textMuted }]}>{sub}</Text> : null}
+        {progress !== undefined ? <ProgressBar value={progress} color={hue} height={6} /> : null}
+      </View>
+      {badge > 0 ? <CountBadge count={badge} style={styles.badge} /> : null}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.paper },
-  topRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: space.l,
-    paddingTop: space.s,
+  content: { gap: space.l, paddingTop: 0 },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 250 },
+  logo: {
+    fontSize: 60,
+    lineHeight: 72,
+    marginTop: -space.s,
+    textShadowOffset: { width: 0, height: 4 },
+    textShadowRadius: 1,
   },
-  scroll: { padding: space.l, gap: space.l, paddingBottom: space.xxl },
-  hero: { alignItems: 'center' },
-  fruitRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.xs },
-  logo: { fontSize: 52, fontWeight: '900', color: colors.primary, letterSpacing: -1 },
-  tagline: { ...type.body, color: colors.inkSoft, textAlign: 'center' },
-  best: { ...type.heading, color: colors.ink, marginTop: space.s },
+  tagline: { ...type.body, textAlign: 'center' },
+  best: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs + 2,
+    marginTop: space.m,
+    paddingHorizontal: space.m + 2,
+    paddingVertical: space.xs + 2,
+    borderRadius: radius.pill,
+  },
+  bestText: { fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
   actions: { gap: space.m },
-  resume: { flexDirection: 'row', alignItems: 'center', gap: space.m },
-  daily: { flexDirection: 'row', alignItems: 'center', gap: space.m },
-  flex: { flex: 1 },
-  cardTitle: { ...type.heading, color: colors.ink },
-  cardSub: { ...type.small, color: colors.inkSoft },
+  daily: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.l },
+  dailyIcon: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  flex: { flex: 1, gap: 2 },
+  cardTitle: { fontSize: 20, fontWeight: '700' },
+  cardSub: { ...type.small },
   pill: {
-    backgroundColor: colors.primary,
     borderRadius: radius.pill,
     paddingHorizontal: space.l,
     paddingVertical: space.s,
   },
-  pillDone: { backgroundColor: colors.success },
-  pillText: { ...type.label, color: '#FFFFFF' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },
+  pillText: { fontSize: 15, fontWeight: '700' },
+  gift: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
+    paddingVertical: space.m,
+  },
+  giftIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  giftTitle: { fontSize: 17, fontWeight: '700' },
+  claimChip: {
+    borderRadius: radius.pill,
+    paddingHorizontal: space.m + 2,
+    paddingVertical: space.xs + 2,
+  },
+  grid: { gap: space.m },
+  gridRow: { flexDirection: 'row', gap: space.m },
+  tileBox: { flex: 1 },
   tile: {
-    width: '47%',
     flexGrow: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: space.xs,
-    minHeight: 96,
-    justifyContent: 'center',
+    gap: space.m,
+    paddingVertical: space.m + 2,
+    paddingHorizontal: space.m,
+    minHeight: 72,
   },
-  tileHot: { borderColor: colors.primary, borderWidth: 2 },
-  tileLabel: { ...type.label, color: colors.ink },
-  badge: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: colors.danger,
+  tileIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: radius.s + 4,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 5,
   },
-  badgeText: { ...type.small, color: '#FFFFFF', fontWeight: '800' },
+  tileTexts: { flex: 1, gap: 3 },
+  tileLabel: { fontSize: 16, fontWeight: '700' },
+  tileSub: { fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  badge: { position: 'absolute', top: -8, right: -6 },
 });

@@ -963,6 +963,16 @@
     "@eslint/core" "^0.17.0"
     levn "^0.4.1"
 
+"@expo-google-fonts/dm-sans@^0.4.2":
+  version "0.4.2"
+  resolved "https://registry.yarnpkg.com/@expo-google-fonts/dm-sans/-/dm-sans-0.4.2.tgz#76b73ba806c24f5b4188127485162603fb67de62"
+  integrity sha512-e/fLH5aCJzkEenz7axvEn8N7IJAKhUwNjIxS75h9j+Ip1M9S7d22M19gJN3A7QW4egVkBJRyQh1hQFhngQn9yA==
+
+"@expo-google-fonts/grandstander@^0.4.1":
+  version "0.4.1"
+  resolved "https://registry.yarnpkg.com/@expo-google-fonts/grandstander/-/grandstander-0.4.1.tgz#a13a073167cb6444a425404b091b66eff9ab1853"
+  integrity sha512-gb60vzTbfMKiBhcoBw8A2eaaYb92zTxrF20xZHDwuX5P23Y2zQ3QmixBUFKcMBCpMEvbyTobpOh1e3vI+SLnog==
+
 "@expo/cli@^58.1.22":
   version "58.1.22"
   resolved "https://registry.yarnpkg.com/@expo/cli/-/cli-58.1.22.tgz#07a6ac8210484025a5227abf0a3af238d0542fd5"
@@ -10157,10 +10167,10 @@ react-is@^19.1.0:
   resolved "https://registry.yarnpkg.com/react-is/-/react-is-19.3.1.tgz#81f7f7e431fc9b5bd9781b0a9f19997f08dee51b"
   integrity sha512-RRieF6IyxQBkcK6pP8xOHprLTPW6QjRkbGdImtqNme+/hYVwCZkLQLdlZGOhUqXwkS9IEynaGvPJtv6XB/cz0Q==
 
-react-native-audio-api@^1.0.2:
-  version "1.0.2"
-  resolved "https://registry.yarnpkg.com/react-native-audio-api/-/react-native-audio-api-1.0.2.tgz#075eba203b1de751ddca4395008c58cd5f1c25fa"
-  integrity sha512-OgPnxEHuAtQ/UgARKqESFSftLjmgq4FDUly/GVnkNa+31xpdr6H2kxO2n273mCb3nu/KNhaYOtQ1A8De3yHuNQ==
+react-native-audio-api@1.0.1:
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/react-native-audio-api/-/react-native-audio-api-1.0.1.tgz#3f905b768155453ce2dd2f3b619e5365c6e07e9f"
+  integrity sha512-/yywxzYTndzJEVDmAfcdFlpVaolzDLdJ/DfymBu0DiGxpA5tdckxbFy6yMyLeDoIwbFf0jQlstXGgjzdNspTnQ==
   dependencies:
     semver "^7.7.3"
 

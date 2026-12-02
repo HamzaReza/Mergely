@@ -105,7 +105,9 @@
     "claim": "받기",
     "claimDouble": "2배로 받기 (광고)",
     "received": "선물을 받았어요!",
-    "tomorrow": "다음 선물은 내일"
+    "tomorrow": "다음 선물은 내일",
+    "today": "오늘",
+    "bigReward": "큰 보상"
   },
   "rewards": {
     "coins_other": "코인 {{count}}개",
@@ -130,7 +132,8 @@
     "emptyBoard": "아직 오늘의 점수가 없어요. 첫 번째가 되어 보세요!",
     "offline": "오프라인: 마지막으로 저장된 순위표예요.",
     "refresh": "새로고침",
-    "unverified": "제출 안 됨"
+    "unverified": "제출 안 됨",
+    "streakStart": "오늘 플레이하고 연속 기록을 시작하세요"
   },
   "collection": {
     "title": "도감",
@@ -201,13 +204,16 @@
     "testPurchase": "테스트 구매",
     "purchaseDone": "감사합니다!",
     "purchaseFailed": "구매를 완료하지 못했어요.",
+    "purchasePending": "결제가 대기 중이에요. 완료되면 구매 항목이 지급돼요.",
+    "pendingComplete": "대기 중이던 구매가 완료됐어요!",
     "guestWarning": "게스트로 플레이 중이에요. 로그인 전에 앱을 삭제하면 구매한 코인이 사라져요.",
     "unavailable": "지금은 상점을 이용할 수 없어요.",
     "notEnoughTitle": "코인이 부족해요",
     "notEnoughBody": "{{count}}코인이 더 필요해요.",
     "goToShop": "상점",
     "terms": "약관",
-    "privacy": "개인정보"
+    "privacy": "개인정보",
+    "bestValue": "최고 가성비"
   },
   "settings": {
     "title": "설정",
@@ -249,7 +255,13 @@
     "resetConfirmAction": "네, 초기화",
     "resetDone": "진행 상황을 초기화했어요",
     "restartForLanguage": "글자 방향을 적용하려면 앱을 다시 시작하세요.",
-    "version": "버전 {{version}} ({{build}})"
+    "version": "버전 {{version}} ({{build}})",
+    "sectionGeneral": "일반",
+    "sectionSound": "소리 및 진동",
+    "sectionAccessibility": "접근성",
+    "sectionPurchases": "구매",
+    "sectionAbout": "정보",
+    "sectionDanger": "위험 구역"
   },
   "auth": {
     "signedIn": "로그인했어요",

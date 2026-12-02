@@ -4,8 +4,8 @@ import { track } from '@/services/analytics';
 import { signInWithGoogle } from '@/services/auth';
 import { useAuth } from '@/state/authStore';
 
-import { Button } from './Button';
-import { showToast } from './toast';
+import { Button, type ButtonSize } from './Button';
+import { showToast } from './toastStore';
 
 const MESSAGES = {
   ok: 'auth.signedIn',
@@ -16,19 +16,37 @@ const MESSAGES = {
   disabled: 'auth.disabled',
 } as const;
 
-export function SignInButton({ variant = 'primary' }: { variant?: 'primary' | 'secondary' }) {
+/** Google sign-in with its toast and analytics, for buttons and list rows alike. */
+export function useSignIn(): { busy: boolean; signIn: () => Promise<void> } {
   const { t } = useTranslation();
   const busy = useAuth((s) => s.busy);
+  return {
+    busy,
+    signIn: async () => {
+      const res = await signInWithGoogle();
+      track('sign_in', { result: res });
+      showToast(t(MESSAGES[res]));
+    },
+  };
+}
+
+export function SignInButton({
+  variant = 'primary',
+  size = 'lg',
+}: {
+  variant?: 'primary' | 'secondary';
+  size?: ButtonSize;
+}) {
+  const { t } = useTranslation();
+  const { busy, signIn } = useSignIn();
   return (
     <Button
       label={busy ? t('common.loading') : t('settings.signIn')}
       variant={variant}
+      size={size}
+      icon="logo-google"
       disabled={busy}
-      onPress={async () => {
-        const res = await signInWithGoogle();
-        track('sign_in', { result: res });
-        showToast(t(MESSAGES[res]));
-      }}
+      onPress={() => void signIn()}
     />
   );
 }

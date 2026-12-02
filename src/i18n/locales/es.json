@@ -115,7 +115,9 @@
     "claim": "Reclamar",
     "claimDouble": "Reclamar ×2 (anuncio)",
     "received": "¡Regalo recibido!",
-    "tomorrow": "Próximo regalo mañana"
+    "tomorrow": "Próximo regalo mañana",
+    "today": "Hoy",
+    "bigReward": "Gran premio"
   },
   "rewards": {
     "coins_one": "{{count}} moneda",
@@ -154,7 +156,8 @@
     "emptyBoard": "Aún no hay puntuaciones hoy. ¡Sé el primero!",
     "offline": "Sin conexión: se muestra la última clasificación guardada.",
     "refresh": "Actualizar",
-    "unverified": "Sin enviar"
+    "unverified": "Sin enviar",
+    "streakStart": "Juega hoy y empieza una racha"
   },
   "collection": {
     "title": "Colección",
@@ -225,13 +228,16 @@
     "testPurchase": "COMPRA DE PRUEBA",
     "purchaseDone": "¡Gracias!",
     "purchaseFailed": "No se pudo completar la compra.",
+    "purchasePending": "Pago pendiente. Tu compra llegará cuando se complete.",
+    "pendingComplete": "¡Tu compra pendiente se ha completado!",
     "guestWarning": "Juegas como invitado: las monedas que compres se pierden si borras la app antes de iniciar sesión.",
     "unavailable": "La tienda no está disponible ahora.",
     "notEnoughTitle": "No tienes suficientes monedas",
     "notEnoughBody": "Te faltan {{count}} monedas.",
     "goToShop": "Tienda",
     "terms": "Condiciones",
-    "privacy": "Privacidad"
+    "privacy": "Privacidad",
+    "bestValue": "Mejor oferta"
   },
   "settings": {
     "title": "Ajustes",
@@ -273,7 +279,13 @@
     "resetConfirmAction": "Sí, reiniciar",
     "resetDone": "Progreso reiniciado",
     "restartForLanguage": "Reinicia la app para aplicar la dirección del texto.",
-    "version": "Versión {{version}} ({{build}})"
+    "version": "Versión {{version}} ({{build}})",
+    "sectionGeneral": "General",
+    "sectionSound": "Sonido y vibración",
+    "sectionAccessibility": "Accesibilidad",
+    "sectionPurchases": "Compras",
+    "sectionAbout": "Información",
+    "sectionDanger": "Zona de peligro"
   },
   "auth": {
     "signedIn": "Sesión iniciada",

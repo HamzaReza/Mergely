@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { AppState, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { runOnUISync } from 'react-native-worklets';
 
@@ -21,7 +22,7 @@ import { BIG_MERGE_TIER } from '@/render/effects';
 import { computeLayout } from '@/render/layout';
 import { getTheme } from '@/render/themes';
 import { track } from '@/services/analytics';
-import { holdAudio, mergeSoundFor, play, releaseAudio } from '@/services/audio';
+import { mergeSoundFor, play } from '@/services/audio';
 import { setInGame } from '@/services/notifications';
 import { hapticDrop, hapticGameOver, hapticMerge, hapticWarning } from '@/services/haptics';
 import { useGameStore } from '@/state/gameStore';
@@ -29,7 +30,8 @@ import { useProgress } from '@/state/progressStore';
 import { isLowQuality, useSettings } from '@/state/settingsStore';
 import { NotEnoughCoins } from '@/ui/NotEnoughCoins';
 import { rewardText } from '@/ui/rewardText';
-import { showToast } from '@/ui/toast';
+import { Text } from '@/ui/Text';
+import { showToast } from '@/ui/toastStore';
 import { colors, radius, space, type } from '@/ui/tokens';
 import { useBackHandler } from '@/ui/useBackHandler';
 import { localDateKey, utcDateKey } from '@/utils/date';
@@ -103,6 +105,11 @@ export default function GameScreen() {
   const [hammerActive, setHammerActive] = useState(false);
   const [missing, setMissing] = useState(0);
   const [revived, setRevived] = useState(initialSave?.revived ?? false);
+  useEffect(() => {
+    if (tutorial === 'done' && !useProgress.getState().tutorialDone) {
+      useProgress.getState().completeTutorial();
+    }
+  }, [tutorial]);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const overTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stats = useRef({ merges: 0, maxCombo: 0, firstDrop: false });
@@ -140,11 +147,9 @@ export default function GameScreen() {
         else play(mergeSoundFor(top));
         if (bestCombo >= 2) play('combo', 0.8);
         hapticMerge(annihilated ? MAX_TIER : top);
-        setTutorial((s) => {
-          if (s !== 'merge') return s;
-          useProgress.getState().completeTutorial();
-          return 'done';
-        });
+        // Pure updater: React may run it during render, so the store write
+        // happens in the effect below, never here.
+        setTutorial((s) => (s === 'merge' ? 'done' : s));
       }
       setScore(b.score);
       setCombo(b.combo);
@@ -375,7 +380,8 @@ export default function GameScreen() {
     } else pause();
   });
 
-  // Background: pause, save, suspend audio. Coming back shows the Pause card.
+  // Background: pause and save. Coming back shows the Pause card. Audio
+  // follows AppState inside the audio service.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'background' || state === 'inactive') {
@@ -384,10 +390,6 @@ export default function GameScreen() {
           pause();
           save();
         }
-        holdAudio('background');
-      } else if (state === 'active') {
-        if (gameHooks.adShowing()) return;
-        releaseAudio('background');
       }
     });
     return () => sub.remove();
@@ -399,6 +401,7 @@ export default function GameScreen() {
 
   return (
     <View style={styles.root}>
+      <StatusBar style={theme.dark ? 'light' : 'dark'} />
       <Board
         layout={layout}
         theme={theme}
@@ -420,7 +423,7 @@ export default function GameScreen() {
       />
       {daily ? (
         <View style={[styles.modeTag, { top: layout.barTop + 24 }]} pointerEvents="none">
-          <Text style={styles.modeText}>
+          <Text font="display" style={styles.modeText}>
             {t(scored ? 'game.dailyScored' : 'game.dailyPractice')}
           </Text>
         </View>
@@ -430,6 +433,7 @@ export default function GameScreen() {
           used={used}
           hammerActive={hammerActive}
           disabled={over !== null || paused}
+          dark={theme.dark}
           onUse={useBooster}
         />
       )}
@@ -493,6 +497,9 @@ const styles = StyleSheet.create({
   modeTag: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   modeText: {
     ...type.label,
+    fontWeight: '700',
+    borderBottomWidth: 3,
+    borderBottomColor: colors.primaryLip,
     color: colors.primaryInk,
     backgroundColor: colors.primary,
     paddingHorizontal: space.l,
@@ -503,6 +510,9 @@ const styles = StyleSheet.create({
   hint: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   hintText: {
     ...type.label,
+    fontWeight: '700',
+    borderBottomWidth: 3,
+    borderBottomColor: colors.dangerLip,
     color: '#FFFFFF',
     backgroundColor: colors.danger,
     paddingHorizontal: space.l,

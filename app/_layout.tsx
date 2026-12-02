@@ -1,4 +1,4 @@
-import { applyLanguage } from '@/i18n';
+import i18n, { applyLanguage } from '@/i18n';
 
 import { Stack, router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -13,7 +13,9 @@ import { setVibrationEnabled } from '@/services/haptics';
 import { useGameStore } from '@/state/gameStore';
 import { useProgress } from '@/state/progressStore';
 import { useSettings } from '@/state/settingsStore';
+import { loadAppFonts, setUiFontLanguage } from '@/ui/fonts';
 import { MockAdHost } from '@/ui/MockAdHost';
+import { useUi } from '@/ui/theme';
 import { ToastHost } from '@/ui/Toast';
 
 /** Hide the native splash at the latest after this long, even if layout never fires. */
@@ -52,8 +54,32 @@ function useHydrated(): boolean {
   return ready;
 }
 
+// The custom fonts load at runtime (expo-font, no native rebuild) while the
+// splash is up; the text switches face with the language (see fonts.ts).
+const fontsLoading = loadAppFonts();
+setUiFontLanguage(i18n.language);
+i18n.on('languageChanged', setUiFontLanguage);
+
+/** True once the fonts loaded, failed or timed out (never blocks for long). */
+function useFontsSettled(): boolean {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void fontsLoading.finally(() => {
+      if (active) setSettled(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  return settled;
+}
+
 export default function RootLayout() {
-  const hydrated = useHydrated();
+  const storesReady = useHydrated();
+  const fontsReady = useFontsSettled();
+  const hydrated = storesReady && fontsReady;
+  const ui = useUi();
 
   useEffect(() => {
     const timer = setTimeout(hideSplash, SPLASH_SAFETY_TIMEOUT_MS);
@@ -90,10 +116,18 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <View
-          style={{ flex: 1, backgroundColor: '#FFF4E3' }}
+          style={{ flex: 1, backgroundColor: ui.background }}
           onLayout={hydrated ? hideSplash : undefined}
         >
-          {hydrated ? <Stack screenOptions={{ headerShown: false, animation: 'fade' }} /> : null}
+          {hydrated ? (
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: 'fade',
+                contentStyle: { backgroundColor: ui.background },
+              }}
+            />
+          ) : null}
           <ToastHost />
           <MockAdHost />
         </View>

@@ -115,7 +115,9 @@
     "claim": "Resgatar",
     "claimDouble": "Resgatar ×2 (anúncio)",
     "received": "Presente recebido!",
-    "tomorrow": "Próximo presente amanhã"
+    "tomorrow": "Próximo presente amanhã",
+    "today": "Hoje",
+    "bigReward": "Prêmio grande"
   },
   "rewards": {
     "coins_one": "{{count}} moeda",
@@ -154,7 +156,8 @@
     "emptyBoard": "Nenhuma pontuação hoje ainda. Seja o primeiro!",
     "offline": "Sem conexão: mostrando o último ranking salvo.",
     "refresh": "Atualizar",
-    "unverified": "Não enviado"
+    "unverified": "Não enviado",
+    "streakStart": "Jogue hoje e comece uma sequência"
   },
   "collection": {
     "title": "Coleção",
@@ -225,13 +228,16 @@
     "testPurchase": "COMPRA DE TESTE",
     "purchaseDone": "Obrigado!",
     "purchaseFailed": "A compra não foi concluída.",
+    "purchasePending": "Pagamento pendente. Sua compra chega assim que ele for concluído.",
+    "pendingComplete": "Sua compra pendente foi concluída!",
     "guestWarning": "Você está jogando como convidado: moedas compradas agora se perdem se você apagar o app antes de entrar.",
     "unavailable": "A loja não está disponível no momento.",
     "notEnoughTitle": "Moedas insuficientes",
     "notEnoughBody": "Faltam {{count}} moedas.",
     "goToShop": "Loja",
     "terms": "Termos",
-    "privacy": "Privacidade"
+    "privacy": "Privacidade",
+    "bestValue": "Melhor oferta"
   },
   "settings": {
     "title": "Configurações",
@@ -273,7 +279,13 @@
     "resetConfirmAction": "Sim, reiniciar",
     "resetDone": "Progresso reiniciado",
     "restartForLanguage": "Reinicie o app para aplicar a direção do texto.",
-    "version": "Versão {{version}} ({{build}})"
+    "version": "Versão {{version}} ({{build}})",
+    "sectionGeneral": "Geral",
+    "sectionSound": "Som e vibração",
+    "sectionAccessibility": "Acessibilidade",
+    "sectionPurchases": "Compras",
+    "sectionAbout": "Sobre",
+    "sectionDanger": "Zona de perigo"
   },
   "auth": {
     "signedIn": "Conectado",

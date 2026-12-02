@@ -120,7 +120,9 @@
     "claim": "Забрать",
     "claimDouble": "Забрать ×2 (реклама)",
     "received": "Подарок получен!",
-    "tomorrow": "Следующий подарок завтра"
+    "tomorrow": "Следующий подарок завтра",
+    "today": "Сегодня",
+    "bigReward": "Большой приз"
   },
   "rewards": {
     "coins_one": "{{count}} монета",
@@ -166,7 +168,8 @@
     "emptyBoard": "Сегодня ещё нет результатов. Будьте первым!",
     "offline": "Нет сети: показан последний сохранённый рейтинг.",
     "refresh": "Обновить",
-    "unverified": "Не отправлено"
+    "unverified": "Не отправлено",
+    "streakStart": "Сыграйте сегодня и начните серию"
   },
   "collection": {
     "title": "Коллекция",
@@ -237,13 +240,16 @@
     "testPurchase": "ТЕСТОВАЯ ПОКУПКА",
     "purchaseDone": "Спасибо!",
     "purchaseFailed": "Покупка не прошла.",
+    "purchasePending": "Платёж в обработке. Покупка придёт, как только он завершится.",
+    "pendingComplete": "Ваша отложенная покупка завершена!",
     "guestWarning": "Вы играете как гость: купленные монеты пропадут, если удалить приложение до входа в аккаунт.",
     "unavailable": "Магазин сейчас недоступен.",
     "notEnoughTitle": "Не хватает монет",
     "notEnoughBody": "Нужно ещё {{count}} монет.",
     "goToShop": "Магазин",
     "terms": "Условия",
-    "privacy": "Конфиденциальность"
+    "privacy": "Конфиденциальность",
+    "bestValue": "Выгоднее всего"
   },
   "settings": {
     "title": "Настройки",
@@ -285,7 +291,13 @@
     "resetConfirmAction": "Да, сбросить",
     "resetDone": "Прогресс сброшен",
     "restartForLanguage": "Перезапустите приложение, чтобы сменить направление текста.",
-    "version": "Версия {{version}} ({{build}})"
+    "version": "Версия {{version}} ({{build}})",
+    "sectionGeneral": "Общие",
+    "sectionSound": "Звук и вибрация",
+    "sectionAccessibility": "Специальные возможности",
+    "sectionPurchases": "Покупки",
+    "sectionAbout": "О приложении",
+    "sectionDanger": "Опасная зона"
   },
   "auth": {
     "signedIn": "Вход выполнен",

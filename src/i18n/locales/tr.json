@@ -110,7 +110,9 @@
     "claim": "Al",
     "claimDouble": "×2 al (reklam)",
     "received": "Hediye alındı!",
-    "tomorrow": "Sonraki hediye yarın"
+    "tomorrow": "Sonraki hediye yarın",
+    "today": "Bugün",
+    "bigReward": "Büyük ödül"
   },
   "rewards": {
     "coins_one": "{{count}} altın",
@@ -142,7 +144,8 @@
     "emptyBoard": "Bugün henüz puan yok. İlk sen ol!",
     "offline": "Çevrimdışı: son kaydedilen sıralama gösteriliyor.",
     "refresh": "Yenile",
-    "unverified": "Gönderilmedi"
+    "unverified": "Gönderilmedi",
+    "streakStart": "Seri başlatmak için bugün oyna"
   },
   "collection": {
     "title": "Koleksiyon",
@@ -213,13 +216,16 @@
     "testPurchase": "TEST SATIN ALIMI",
     "purchaseDone": "Teşekkürler!",
     "purchaseFailed": "Satın alma tamamlanamadı.",
+    "purchasePending": "Ödeme beklemede. Tamamlanınca satın aldığın ürün gelecek.",
+    "pendingComplete": "Bekleyen satın alman tamamlandı!",
     "guestWarning": "Misafir olarak oynuyorsun: giriş yapmadan uygulamayı silersen satın aldığın altınlar kaybolur.",
     "unavailable": "Mağaza şu anda kullanılamıyor.",
     "notEnoughTitle": "Yeterli altın yok",
     "notEnoughBody": "{{count}} altın daha gerekiyor.",
     "goToShop": "Mağaza",
     "terms": "Koşullar",
-    "privacy": "Gizlilik"
+    "privacy": "Gizlilik",
+    "bestValue": "En avantajlı"
   },
   "settings": {
     "title": "Ayarlar",
@@ -261,7 +267,13 @@
     "resetConfirmAction": "Evet, sıfırla",
     "resetDone": "İlerleme sıfırlandı",
     "restartForLanguage": "Yazı yönünü uygulamak için uygulamayı yeniden başlat.",
-    "version": "Sürüm {{version}} ({{build}})"
+    "version": "Sürüm {{version}} ({{build}})",
+    "sectionGeneral": "Genel",
+    "sectionSound": "Ses ve titreşim",
+    "sectionAccessibility": "Erişilebilirlik",
+    "sectionPurchases": "Satın alımlar",
+    "sectionAbout": "Hakkında",
+    "sectionDanger": "Tehlikeli bölge"
   },
   "auth": {
     "signedIn": "Giriş yapıldı",

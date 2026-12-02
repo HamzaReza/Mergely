@@ -115,7 +115,9 @@
     "claim": "Récupérer",
     "claimDouble": "Récupérer ×2 (pub)",
     "received": "Cadeau reçu !",
-    "tomorrow": "Prochain cadeau demain"
+    "tomorrow": "Prochain cadeau demain",
+    "today": "Aujourd'hui",
+    "bigReward": "Gros lot"
   },
   "rewards": {
     "coins_one": "{{count}} pièce",
@@ -154,7 +156,8 @@
     "emptyBoard": "Aucun score aujourd'hui. Soyez le premier !",
     "offline": "Hors ligne : dernier classement enregistré.",
     "refresh": "Actualiser",
-    "unverified": "Non envoyé"
+    "unverified": "Non envoyé",
+    "streakStart": "Jouez aujourd'hui pour lancer une série"
   },
   "collection": {
     "title": "Collection",
@@ -225,13 +228,16 @@
     "testPurchase": "ACHAT TEST",
     "purchaseDone": "Merci !",
     "purchaseFailed": "L'achat n'a pas abouti.",
+    "purchasePending": "Paiement en attente. Votre achat arrivera dès qu'il sera finalisé.",
+    "pendingComplete": "Votre achat en attente est finalisé !",
     "guestWarning": "Vous jouez en invité : les pièces achetées sont perdues si vous supprimez l'app avant de vous connecter.",
     "unavailable": "La boutique n'est pas disponible pour le moment.",
     "notEnoughTitle": "Pas assez de pièces",
     "notEnoughBody": "Il vous manque {{count}} pièces.",
     "goToShop": "Boutique",
     "terms": "Conditions",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "bestValue": "Meilleure offre"
   },
   "settings": {
     "title": "Paramètres",
@@ -273,7 +279,13 @@
     "resetConfirmAction": "Oui, réinitialiser",
     "resetDone": "Progression réinitialisée",
     "restartForLanguage": "Redémarrez l'app pour appliquer le sens d'écriture.",
-    "version": "Version {{version}} ({{build}})"
+    "version": "Version {{version}} ({{build}})",
+    "sectionGeneral": "Général",
+    "sectionSound": "Son et vibrations",
+    "sectionAccessibility": "Accessibilité",
+    "sectionPurchases": "Achats",
+    "sectionAbout": "À propos",
+    "sectionDanger": "Zone sensible"
   },
   "auth": {
     "signedIn": "Connecté",

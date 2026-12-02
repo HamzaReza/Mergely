@@ -1,45 +1,47 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native';
 
 import { showPrivacyOptions, useAds } from '@/services/ads';
 import { manageSubscriptions, restorePurchases, useIap } from '@/services/iap';
-import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
-import { showToast } from '@/ui/toast';
-import { space } from '@/ui/tokens';
+import { LinkRow, ListSection } from '@/ui/List';
+import { useUi } from '@/ui/theme';
+import { showToast } from '@/ui/toastStore';
 
 /** Restore, manage subscription, and ad privacy options (only when UMP requires it). */
 export function PurchaseSettings() {
   const { t } = useTranslation();
+  const ui = useUi();
   const iapMode = useIap((s) => s.mode);
   const privacyRequired = useAds((s) => s.privacyOptionsRequired);
+  const iap = iapMode !== 'unavailable';
   return (
-    <Card style={styles.group}>
-      {iapMode !== 'unavailable' ? (
-        <>
-          <Button
-            label={t('settings.restore')}
-            variant="ghost"
-            onPress={async () =>
-              showToast(t((await restorePurchases()) ? 'shop.restoreDone' : 'shop.purchaseFailed'))
-            }
-          />
-          <Button
-            label={t('settings.manage')}
-            variant="ghost"
-            onPress={() => void manageSubscriptions()}
-          />
-        </>
+    <ListSection ui={ui} title={t('settings.sectionPurchases')}>
+      {iap ? (
+        <LinkRow
+          ui={ui}
+          icon="refresh"
+          label={t('settings.restore')}
+          onPress={async () =>
+            showToast(t((await restorePurchases()) ? 'shop.restoreDone' : 'shop.purchaseFailed'))
+          }
+        />
+      ) : null}
+      {iap ? (
+        <LinkRow
+          ui={ui}
+          icon="card"
+          label={t('settings.manage')}
+          external
+          onPress={() => void manageSubscriptions()}
+        />
       ) : null}
       {privacyRequired ? (
-        <Button
+        <LinkRow
+          ui={ui}
+          icon="shield-half"
           label={t('settings.adPrivacy')}
-          variant="ghost"
           onPress={() => void showPrivacyOptions()}
         />
       ) : null}
-    </Card>
+    </ListSection>
   );
 }
-
-const styles = StyleSheet.create({ group: { gap: space.xs, paddingVertical: space.s } });

@@ -1,47 +1,57 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { play } from '@/services/audio';
 import { hapticTap } from '@/services/haptics';
 
-import { TOUCH, colors, radius } from './tokens';
+import { Raised } from './Raised';
+import { shadow, useUi, type ThemeUi } from './theme';
+import { TOUCH, radius } from './tokens';
 
 interface Props {
   icon: ComponentProps<typeof Ionicons>['name'];
   label: string;
   onPress: () => void;
   size?: number;
+  /** Glyph colour; the theme text colour by default. */
+  color?: string;
+  /** Palette override (the in-game HUD follows the board theme, not the system). */
+  ui?: ThemeUi;
 }
 
-export function IconButton({ icon, label, onPress, size = 26 }: Props) {
+/** A round raised icon button (back, settings, pause). */
+export function IconButton({ icon, label, onPress, size = 24, color, ui: override }: Props) {
+  const system = useUi();
+  const ui = override ?? system;
   return (
-    <Pressable
+    <Raised
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={8}
+      hitSlop={6}
       onPress={() => {
         play('tap');
         hapticTap();
         onPress();
       }}
-      style={({ pressed }) => [styles.base, pressed && styles.pressed]}
+      face={ui.surface}
+      lip={ui.surfaceLip}
+      depth={3}
+      radius={radius.pill}
+      lipStyle={shadow(ui, 1)}
+      faceStyle={[styles.face, { borderColor: ui.surfaceLip }]}
     >
-      <Ionicons name={icon} size={size} color={colors.ink} />
-    </Pressable>
+      <Ionicons name={icon} size={size} color={color ?? ui.text} />
+    </Raised>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    width: TOUCH + 4,
-    height: TOUCH + 4,
-    borderRadius: radius.pill,
-    backgroundColor: 'rgba(255,255,255,0.85)',
+  face: {
+    width: TOUCH + 2,
+    height: TOUCH + 2,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    borderWidth: 1,
   },
-  pressed: { transform: [{ scale: 0.94 }] },
 });
