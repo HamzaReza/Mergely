@@ -2,7 +2,7 @@
 
 Mergely: Fruit Merge Puzzle. An Android-only physics merge puzzle game built with Expo (React Native). Drop fruit into a jar; two identical fruits that touch merge into the next bigger one.
 
-Status: **Phase 1** (playable core). See `docs/DECISIONS.md` for every decision and deviation from the spec.
+Status: feature-complete (Phases 0–6); see `docs/MANUAL_TEST_CHECKLIST.md` for the device checks before release. See `docs/DECISIONS.md` for every decision and deviation from the spec.
 
 ## Requirements
 
@@ -85,3 +85,19 @@ Phase 0 decision (provisional, see `docs/DECISIONS.md` #23): the simulation step
 | zustand / i18next / react-i18next | 5.1.0 / 27.2.10 / 18.0.3 |
 | typescript / jest / jest-expo / eslint | 6.0.3 / 30.5.2 / 58.0.16 / 9.39.5 |
 | firebase-tools / @firebase/rules-unit-testing | 15.37.0 / 5.0.2 |
+
+## Documentation
+
+| File | Contents |
+|---|---|
+| `docs/DECISIONS.md` | Every decision and deviation from the spec (the log wins over the spec) |
+| `docs/FIREBASE_SETUP.md` | Firebase project, SHA-1s, Google sign-in, secrets, deploy order |
+| `docs/STORE_CHECKLIST.md` | Play Console, RevenueCat and AdMob setup |
+| `docs/PRIVACY_POLICY.md` | Privacy policy content and Play Data Safety answers |
+| `docs/DEVICE_NOTES.md` | Debug vs preview builds, MIUI, checking sound, screenshots |
+| `docs/MANUAL_TEST_CHECKLIST.md` | Checks before every store upload |
+| `store-listing/` | 14 Play listings |
+
+## Environment
+
+Copy `.env.example` to `.env`. Every key is optional for development: without Firebase keys the app runs in disabled mode (guest only), without a RevenueCat key in development the Shop uses a "TEST PURCHASE" mock, and debug builds always use mock ads.
