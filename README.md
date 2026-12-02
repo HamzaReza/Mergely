@@ -2,7 +2,7 @@
 
 Mergely: Fruit Merge Puzzle. An Android-only physics merge puzzle game built with Expo (React Native). Drop fruit into a jar; two identical fruits that touch merge into the next bigger one.
 
-Status: **Phase 0** (engine and threading spike). See `docs/DECISIONS.md` for every decision and deviation from the spec.
+Status: **Phase 1** (playable core). See `docs/DECISIONS.md` for every decision and deviation from the spec.
 
 ## Requirements
 
@@ -28,6 +28,10 @@ cp .env.example .env   # fill in later phases; everything runs in mock/disabled 
 | `yarn submit` / `yarn release` | Upload the AAB to Play / build then upload. |
 | `yarn typecheck` / `yarn lint` / `yarn test` | TypeScript, ESLint (0 warnings), Jest. |
 | `yarn sim` | Headless simulation CLI (below). |
+| `yarn sim:golden` | Regenerates the golden-hash fixture (only after an intentional simulation change). |
+| `yarn gen:sounds` | Regenerates the sound effects in `assets/sounds/`. |
+| `yarn preview:fruits [out.png]` | Renders the fruit sprite sheet in Node (CanvasKit). |
+| `yarn preview:scene [out.png] [--seed N] [--drops N] [--colorblind]` | Renders a real game scene in Node (CanvasKit). |
 
 Local EAS builds use `$HOME/.eas-build-local` as the working folder and empty it first (the macOS temp folder gets cleaned mid-build, and the plugin refuses a non-empty folder). Debug and preview builds are signed with different keys: switching on a phone means uninstalling first, which wipes local data.
 
@@ -50,6 +54,14 @@ A custom, circle-only, deterministic 2D engine in plain TypeScript with no impor
 - **Buffers:** structure-of-arrays typed arrays, preallocated at capacity 96 (80 live max). No allocation per step.
 - **Step:** integrate → 4 iterations of positional contact correction → velocity from displacement (capped depenetration) → velocity pass (restitution, friction) → merge pass → support check → sleep, danger line and game-over checks.
 - **API:** `createWorld`, `spawnBody`, `queueDrop`, `stepOnce`, `stepWorld` (frame accumulator, max 5 steps per frame), `removeBody`, `applyShake`, `snapshot` / `restoreWorld`, `hashWorld`, `drainEvents`, `writeRenderBuffer`; `nextTier` (sequence), `mergePoints` (scoring), `simulateReplay` / `validateReplay` / `dailySeed` (replay).
+
+### Game screen
+
+- `src/game/controller.ts`: the game state machine on the UI runtime (ready → aiming → cooldown → game over, pause on top), the seeded fruit sequence and the replay recorder.
+- `src/game/useGameEngine.ts`: the per-frame loop (`useFrameCallback`), effects, adaptive quality, and the event batch sent to React.
+- `src/render/`: layout, fruit art and atlas, the scene drawn per frame, effects, themes.
+- `app/game.tsx`: HUD, overlays (Pause, Game Over), tutorial, sounds, haptics, saving.
+- Android Back: every overlay registers its own handler (`src/utils/backStack.ts`), so Back closes only the topmost one; Back during play opens Pause.
 
 ### Threading
 

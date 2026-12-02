@@ -374,6 +374,9 @@ export interface WorldSnapshot {
   lastMergeStep: number;
   mergeCount: number;
   maxTierCreated: number;
+  pendingDrop: number;
+  pendingTier: number;
+  pendingX: number;
 }
 
 export function snapshot(world: World): WorldSnapshot {
@@ -412,6 +415,9 @@ export function snapshot(world: World): WorldSnapshot {
     lastMergeStep: world.lastMergeStep,
     mergeCount: world.mergeCount,
     maxTierCreated: world.maxTierCreated,
+    pendingDrop: world.pendingDrop,
+    pendingTier: world.pendingTier,
+    pendingX: world.pendingX,
   };
 }
 
@@ -450,5 +456,8 @@ export function restoreWorld(snap: WorldSnapshot): World {
   world.lastMergeStep = snap.lastMergeStep;
   world.mergeCount = snap.mergeCount;
   world.maxTierCreated = snap.maxTierCreated;
+  world.pendingDrop = snap.pendingDrop ?? 0;
+  world.pendingTier = snap.pendingTier ?? 0;
+  world.pendingX = snap.pendingX ?? 0;
   return world;
 }

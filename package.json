@@ -14,7 +14,11 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "sim": "tsx scripts/simulate-cli.ts",
-    "sim:golden": "tsx scripts/make-golden.ts"
+    "sim:golden": "tsx scripts/make-golden.ts",
+    "postinstall": "patch-package",
+    "preview:fruits": "tsx scripts/preview-fruits.ts",
+    "gen:sounds": "node scripts/generate-sounds.mjs",
+    "preview:scene": "tsx --require ./scripts/preview/register.cjs scripts/preview-scene.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

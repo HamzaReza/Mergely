@@ -1,0 +1,64 @@
+{
+  "common": {
+    "close": "Close",
+    "home": "Home",
+    "resume": "Resume",
+    "restart": "Restart",
+    "retry": "Retry",
+    "play": "Play",
+    "on": "On",
+    "off": "Off"
+  },
+  "game": {
+    "score": "Score",
+    "best": "Best",
+    "next": "Next",
+    "pause": "Pause",
+    "paused": "Paused",
+    "combo": "Combo ×{{count}}",
+    "boardLabel": "Fruit jar. Drag to aim, release to drop.",
+    "nextLabel": "Next fruit: {{fruit}}",
+    "scoreLabel": "Score {{score}}",
+    "sound": "Sound",
+    "vibration": "Vibration",
+    "restartConfirmTitle": "Start over?",
+    "restartConfirmBody": "This game's progress will be lost.",
+    "restartConfirmAction": "Start over",
+    "keepPlaying": "Keep playing"
+  },
+  "gameOver": {
+    "title": "Game over",
+    "jarFull": "The jar is full",
+    "overLine": "Fruit stayed over the line",
+    "score": "Score",
+    "best": "Best",
+    "newRecord": "New record!",
+    "bestTier": "Biggest fruit: {{fruit}}"
+  },
+  "home": {
+    "tagline": "Drop, merge, grow the biggest fruit.",
+    "play": "Play",
+    "continue": "Continue",
+    "best": "Best {{score}}",
+    "newGame": "New game"
+  },
+  "tutorial": {
+    "label": "How to play: drag across the jar to aim, let go to drop. Two identical fruits merge into a bigger one."
+  },
+  "fruits": {
+    "0": "Blueberry",
+    "1": "Cherry",
+    "2": "Strawberry",
+    "3": "Lemon",
+    "4": "Orange",
+    "5": "Apple",
+    "6": "Peach",
+    "7": "Pineapple",
+    "8": "Melon",
+    "9": "Pumpkin",
+    "10": "Watermelon"
+  },
+  "toast": {
+    "discovered": "New fruit: {{fruit}}"
+  }
+}
