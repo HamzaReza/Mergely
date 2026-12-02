@@ -54,10 +54,21 @@ export function flagEmoji(region: string): string {
   return String.fromCodePoint(...[...region].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 }
 
-export function buildPending(info: GameInfo, score: number, tier: number, localDate: string): PendingDaily {
+export function buildPending(
+  info: GameInfo,
+  score: number,
+  tier: number,
+  localDate: string,
+): PendingDaily {
   const drops: [number, number][] = [];
-  for (let k = 0; k + 1 < info.replay.length; k += 2) drops.push([info.replay[k], info.replay[k + 1]]);
-  return { replay: { v: 1, dateKey: info.dateKey, seed: info.seed, drops, endStep: info.step }, score, tier, localDate };
+  for (let k = 0; k + 1 < info.replay.length; k += 2)
+    drops.push([info.replay[k], info.replay[k + 1]]);
+  return {
+    replay: { v: 1, dateKey: info.dateKey, seed: info.seed, drops, endStep: info.step },
+    score,
+    tier,
+    localDate,
+  };
 }
 
 export type SubmitResult = 'verified' | 'rejected' | 'queued' | 'local';
@@ -74,7 +85,10 @@ export async function submitPending(): Promise<SubmitResult> {
   if (!fb || !useAuth.getState().user) return 'queued';
   try {
     const region = getLocales()[0]?.regionCode ?? '';
-    const res = await httpsCallable<unknown, { verified: boolean }>(fb.functions, 'submitDailyScore')({
+    const res = await httpsCallable<unknown, { verified: boolean }>(
+      fb.functions,
+      'submitDailyScore',
+    )({
       replay: pending.replay,
       claimedScore: pending.score,
       region,
@@ -88,7 +102,11 @@ export async function submitPending(): Promise<SubmitResult> {
   } catch (e) {
     const code = String((e as { code?: string })?.code ?? '');
     // Invalid or out-of-date submissions will never pass: drop them.
-    if (code.includes('invalid-argument') || code.includes('failed-precondition') || code.includes('resource-exhausted')) {
+    if (
+      code.includes('invalid-argument') ||
+      code.includes('failed-precondition') ||
+      code.includes('resource-exhausted')
+    ) {
       useGameStore.getState().setPendingDaily(null);
       return 'rejected';
     }
@@ -97,7 +115,12 @@ export async function submitPending(): Promise<SubmitResult> {
   }
 }
 
-export function queueDailySubmission(info: GameInfo | null, score: number, tier: number, localDate: string): void {
+export function queueDailySubmission(
+  info: GameInfo | null,
+  score: number,
+  tier: number,
+  localDate: string,
+): void {
   if (!info || !info.scored) return;
   useGameStore.getState().setPendingDaily(buildPending(info, score, tier, localDate));
   void submitPending();
@@ -112,7 +135,13 @@ export async function fetchBoard(dateKey: string): Promise<Board | null> {
     const top = await getDocs(query(col, orderBy('score', 'desc'), limit(BOARD_SIZE)));
     const entries: BoardEntry[] = top.docs.map((d) => {
       const x = d.data();
-      return { uid: d.id, score: x.score, tier: x.tier, displayName: x.displayName, region: x.region ?? '' };
+      return {
+        uid: d.id,
+        score: x.score,
+        tier: x.tier,
+        displayName: x.displayName,
+        region: x.region ?? '',
+      };
     });
     let mine: Board['mine'] = null;
     const uid = useAuth.getState().user?.uid;

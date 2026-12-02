@@ -72,11 +72,19 @@ export async function handleEvent(store: GrantStore, event: RcEvent): Promise<Ev
   if (!product || !hasGrant(product)) return 'ignored';
   const tx = event.transaction_id ?? event.original_transaction_id ?? event.id;
   if (GRANTING.has(event.type)) {
-    const ok = await store.createIfAbsent(uid, tx, toDoc(product.id, product.grant, 'purchase', event.id));
+    const ok = await store.createIfAbsent(
+      uid,
+      tx,
+      toDoc(product.id, product.grant, 'purchase', event.id),
+    );
     return ok ? 'granted' : 'duplicate';
   }
   if (event.type === 'REFUND') {
-    const ok = await store.createIfAbsent(uid, `${tx}:refund`, toDoc(product.id, product.grant, 'refund', event.id));
+    const ok = await store.createIfAbsent(
+      uid,
+      `${tx}:refund`,
+      toDoc(product.id, product.grant, 'refund', event.id),
+    );
     return ok ? 'refunded' : 'duplicate';
   }
   return 'ignored';

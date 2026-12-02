@@ -51,31 +51,70 @@ describe('submitDailyScore', () => {
 
   it('verifies a genuine replay and writes the entry', async () => {
     const { store, entries } = dailyStore();
-    const res = await submitDailyScore(store, caller, { replay: game.replay, claimedScore: game.score, region: 'PK' }, NOW);
+    const res = await submitDailyScore(
+      store,
+      caller,
+      { replay: game.replay, claimedScore: game.score, region: 'PK' },
+      NOW,
+    );
     expect(res).toEqual({ verified: true, score: game.score });
-    expect(entries.get(`${TODAY}/u1`)).toMatchObject({ score: game.score, displayName: 'Hamza R.', region: 'PK', verified: true });
+    expect(entries.get(`${TODAY}/u1`)).toMatchObject({
+      score: game.score,
+      displayName: 'Hamza R.',
+      region: 'PK',
+      verified: true,
+    });
   });
 
   it('rejects a tampered score or replay without writing', async () => {
     const { store, entries } = dailyStore();
-    expect(await submitDailyScore(store, caller, { replay: game.replay, claimedScore: game.score + 10 }, NOW)).toEqual({
+    expect(
+      await submitDailyScore(
+        store,
+        caller,
+        { replay: game.replay, claimedScore: game.score + 10 },
+        NOW,
+      ),
+    ).toEqual({
       verified: false,
       score: game.score,
     });
     // Every fruit dropped against the left wall: a different game, a different score.
     const tampered = { ...game.replay, drops: game.replay.drops.map(([s]) => [s, 0]) };
-    const res = await submitDailyScore(store, caller, { replay: tampered, claimedScore: game.score }, NOW);
+    const res = await submitDailyScore(
+      store,
+      caller,
+      { replay: tampered, claimedScore: game.score },
+      NOW,
+    );
     expect(res.verified).toBe(false);
     expect(entries.size).toBe(0);
   });
 
   it('requires sign-in, a valid replay, the right date and seed', async () => {
     const { store } = dailyStore();
-    await expectCode(submitDailyScore(store, null, { replay: game.replay, claimedScore: 1 }, NOW), 'unauthenticated');
-    await expectCode(submitDailyScore(store, caller, { replay: { v: 2 }, claimedScore: 1 }, NOW), 'invalid-argument');
+    await expectCode(
+      submitDailyScore(store, null, { replay: game.replay, claimedScore: 1 }, NOW),
+      'unauthenticated',
+    );
+    await expectCode(
+      submitDailyScore(store, caller, { replay: { v: 2 }, claimedScore: 1 }, NOW),
+      'invalid-argument',
+    );
     const old = playDaily('2026-11-20', 5);
-    await expectCode(submitDailyScore(store, caller, { replay: old.replay, claimedScore: old.score }, NOW), 'failed-precondition');
-    await expectCode(submitDailyScore(store, caller, { replay: { ...game.replay, seed: 1 }, claimedScore: 1 }, NOW), 'invalid-argument');
+    await expectCode(
+      submitDailyScore(store, caller, { replay: old.replay, claimedScore: old.score }, NOW),
+      'failed-precondition',
+    );
+    await expectCode(
+      submitDailyScore(
+        store,
+        caller,
+        { replay: { ...game.replay, seed: 1 }, claimedScore: 1 },
+        NOW,
+      ),
+      'invalid-argument',
+    );
   });
 
   it('rejects payloads over 20 KB', async () => {
@@ -90,8 +129,17 @@ describe('submitDailyScore', () => {
     await submitDailyScore(store, caller, { replay: game.replay, claimedScore: game.score }, NOW);
     await submitDailyScore(store, caller, { replay: small.replay, claimedScore: small.score }, NOW);
     expect(entries.get(`${TODAY}/u1`)!.score).toBe(Math.max(game.score, small.score));
-    for (let k = 0; k < 3; k++) await submitDailyScore(store, caller, { replay: small.replay, claimedScore: small.score }, NOW);
-    await expectCode(submitDailyScore(store, caller, { replay: small.replay, claimedScore: small.score }, NOW), 'resource-exhausted');
+    for (let k = 0; k < 3; k++)
+      await submitDailyScore(
+        store,
+        caller,
+        { replay: small.replay, claimedScore: small.score },
+        NOW,
+      );
+    await expectCode(
+      submitDailyScore(store, caller, { replay: small.replay, claimedScore: small.score }, NOW),
+      'resource-exhausted',
+    );
   });
 
   it('builds display names as first name + last initial', () => {

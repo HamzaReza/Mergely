@@ -24,7 +24,9 @@ export function SettingsExtras() {
           <Text style={styles.title}>{t('settings.account')}</Text>
           {user ? (
             <>
-              <Text style={styles.body}>{t('settings.signedInAs', { name: user.displayName ?? user.email ?? '' })}</Text>
+              <Text style={styles.body}>
+                {t('settings.signedInAs', { name: user.displayName ?? user.email ?? '' })}
+              </Text>
               <Button
                 label={t('settings.signOut')}
                 variant="secondary"
@@ -33,7 +35,11 @@ export function SettingsExtras() {
                   showToast(t('auth.signedOut'));
                 }}
               />
-              <Button label={t('settings.deleteAccount')} variant="ghost" onPress={() => setConfirmDelete(true)} />
+              <Button
+                label={t('settings.deleteAccount')}
+                variant="ghost"
+                onPress={() => setConfirmDelete(true)}
+              />
             </>
           ) : (
             <SignInButton variant="secondary" />
@@ -51,7 +57,11 @@ export function SettingsExtras() {
               showToast(t((await deleteMyAccount()) ? 'settings.deleted' : 'auth.failed'));
             }}
           />
-          <Button label={t('common.cancel')} variant="secondary" onPress={() => setConfirmDelete(false)} />
+          <Button
+            label={t('common.cancel')}
+            variant="secondary"
+            onPress={() => setConfirmDelete(false)}
+          />
         </Overlay>
       ) : null}
     </>

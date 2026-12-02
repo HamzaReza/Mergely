@@ -40,7 +40,11 @@ async function push(): Promise<void> {
       updatedAt: serverTimestamp(),
     });
     useProgress.setState({
-      sync: { accountUid: user.uid, lastSyncedBalances: pickBalances(save), lastSyncAt: Date.now() },
+      sync: {
+        accountUid: user.uid,
+        lastSyncedBalances: pickBalances(save),
+        lastSyncAt: Date.now(),
+      },
     });
     lastPushed = json;
   } catch (e) {

@@ -19,7 +19,10 @@
     "preview:fruits": "tsx scripts/preview-fruits.ts",
     "gen:sounds": "node scripts/generate-sounds.mjs",
     "preview:scene": "tsx --require ./scripts/preview/register.cjs scripts/preview-scene.ts",
-    "i18n:plurals": "node scripts/i18n-plurals.mjs"
+    "i18n:plurals": "node scripts/i18n-plurals.mjs",
+    "rules:test": "firebase emulators:exec --only firestore --project demo-mergely 'jest -c jest.rules.config.js --ci'",
+    "sync:shared": "node scripts/sync-shared.mjs",
+    "hosting:build": "node scripts/build-hosting.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

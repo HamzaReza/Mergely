@@ -1,0 +1,77 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isInt(v, lo, hi) {
+      return v is int && v >= lo && v <= hi;
+    }
+
+    function isDateOrNull(v) {
+      return v == null || (v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));
+    }
+
+    // Every field of the cloud save (src/game/cloudMerge.ts CloudSave) plus
+    // updatedAt and the optional email.
+    function validSave(d) {
+      return d.keys().hasOnly([
+          'v', 'bestScore', 'bestTier', 'gamesPlayed', 'discoveredTiers',
+          'coins', 'hammers', 'shakes', 'rerolls', 'streak', 'bestStreak',
+          'lastDailyDate', 'dailyHistory', 'giftDayIndex', 'lastGiftDate',
+          'ownedThemes', 'processedTransactions', 'tutorialDone', 'updatedAt', 'email'])
+        && d.keys().hasAll([
+          'v', 'bestScore', 'bestTier', 'gamesPlayed', 'discoveredTiers',
+          'coins', 'hammers', 'shakes', 'rerolls', 'streak', 'bestStreak',
+          'lastDailyDate', 'dailyHistory', 'giftDayIndex', 'lastGiftDate',
+          'ownedThemes', 'processedTransactions', 'tutorialDone', 'updatedAt'])
+        && isInt(d.v, 1, 99)
+        && isInt(d.bestScore, 0, 100000000)
+        && isInt(d.bestTier, 0, 10)
+        && isInt(d.gamesPlayed, 0, 10000000)
+        && d.discoveredTiers is list && d.discoveredTiers.size() == 11
+        && isInt(d.coins, 0, 100000000)
+        && isInt(d.hammers, 0, 100000)
+        && isInt(d.shakes, 0, 100000)
+        && isInt(d.rerolls, 0, 100000)
+        && isInt(d.streak, 0, 100000)
+        && isInt(d.bestStreak, 0, 100000)
+        && isDateOrNull(d.lastDailyDate)
+        && d.dailyHistory is map && d.dailyHistory.size() <= 60
+        && isInt(d.giftDayIndex, 0, 100000000)
+        && isDateOrNull(d.lastGiftDate)
+        && d.ownedThemes is list && d.ownedThemes.size() <= 20
+        && d.processedTransactions is list && d.processedTransactions.size() <= 200
+        && d.tutorialDone is bool
+        && d.updatedAt == request.time
+        // Only the account's own verified email, so documents are identifiable.
+        && (!('email' in d) || (d.email is string
+              && request.auth.token.email == d.email
+              && request.auth.token.email_verified == true));
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validSave(request.resource.data);
+      allow delete: if false;
+
+      // Written only by the RevenueCat webhook; the app may only mark one applied.
+      match /grants/{grantId} {
+        allow read: if isOwner(uid);
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['applied'])
+          && request.resource.data.applied == true;
+        allow create, delete: if false;
+      }
+    }
+
+    // Written only by submitDailyScore after re-simulating the replay.
+    match /leaderboards/{dateKey}/entries/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

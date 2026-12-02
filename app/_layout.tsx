@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { initAudio, setSoundEnabled } from '@/services/audio';
+import { startServices } from '@/services/startup';
 import { setVibrationEnabled } from '@/services/haptics';
 import { useGameStore } from '@/state/gameStore';
 import { useProgress } from '@/state/progressStore';
@@ -79,6 +80,7 @@ export default function RootLayout() {
     const id = requestIdleCallback(() => {
       useProgress.getState().recordSessionStart();
       void initAudio();
+      startServices();
     });
     return () => cancelIdleCallback(id);
   }, [hydrated]);

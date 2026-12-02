@@ -47,9 +47,13 @@ export function DailyLeaderboard() {
       ) : null}
       {board?.offline ? <Text style={styles.sub}>{t('daily.offline')}</Text> : null}
       {board?.mine ? (
-        <Text style={styles.mine}>{t('daily.yourRank', { rank: board.mine.rank, score: fmt.format(board.mine.score) })}</Text>
+        <Text style={styles.mine}>
+          {t('daily.yourRank', { rank: board.mine.rank, score: fmt.format(board.mine.score) })}
+        </Text>
       ) : null}
-      {board && board.entries.length === 0 ? <Text style={styles.sub}>{t('daily.emptyBoard')}</Text> : null}
+      {board && board.entries.length === 0 ? (
+        <Text style={styles.sub}>{t('daily.emptyBoard')}</Text>
+      ) : null}
       {board?.entries.map((e, i) => (
         <View
           key={e.uid}
@@ -64,7 +68,12 @@ export function DailyLeaderboard() {
           <Text style={styles.score}>{fmt.format(e.score)}</Text>
         </View>
       ))}
-      <Button label={loading ? t('common.loading') : t('daily.refresh')} variant="ghost" disabled={loading} onPress={() => void refresh(false)} />
+      <Button
+        label={loading ? t('common.loading') : t('daily.refresh')}
+        variant="ghost"
+        disabled={loading}
+        onPress={() => void refresh(false)}
+      />
     </Card>
   );
 }
@@ -74,7 +83,13 @@ const styles = StyleSheet.create({
   title: { ...type.heading, color: colors.ink },
   sub: { ...type.small, color: colors.inkSoft },
   mine: { ...type.label, color: colors.primary },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.xs, minHeight: 36 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
+    paddingVertical: space.xs,
+    minHeight: 36,
+  },
   me: { backgroundColor: '#FFF1E6', borderRadius: 8 },
   rank: { ...type.label, color: colors.inkSoft, width: 28, textAlign: 'right' },
   name: { ...type.body, color: colors.ink, flex: 1 },

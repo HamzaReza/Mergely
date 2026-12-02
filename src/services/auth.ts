@@ -1,8 +1,17 @@
 // Google sign-in -> Firebase Auth (signInWithCredential). Guests are never
 // blocked; sign-in links purchases (RevenueCat logIn) and the cloud save.
 
-import { GoogleSignin, isErrorWithCode, statusCodes } from '@react-native-google-signin/google-signin';
-import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signOut as fbSignOut } from 'firebase/auth';
+import {
+  GoogleSignin,
+  isErrorWithCode,
+  statusCodes,
+} from '@react-native-google-signin/google-signin';
+import {
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithCredential,
+  signOut as fbSignOut,
+} from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
 
 import { useAuth, type AuthUser } from '@/state/authStore';
@@ -48,7 +57,8 @@ export function initAuth(): void {
   });
 }
 
-export type SignInResult = 'ok' | 'cancelled' | 'noPlayServices' | 'network' | 'failed' | 'disabled';
+export type SignInResult =
+  'ok' | 'cancelled' | 'noPlayServices' | 'network' | 'failed' | 'disabled';
 
 export async function signInWithGoogle(): Promise<SignInResult> {
   const fb = firebase();

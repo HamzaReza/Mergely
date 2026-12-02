@@ -25,27 +25,47 @@ describe('handleEvent', () => {
     const { store, docs } = grantStore();
     expect(await handleEvent(store, ev({}))).toBe('granted');
     expect(await handleEvent(store, ev({ id: 'evt2' }))).toBe('duplicate');
-    expect(docs.get('uid1/GPA.1')).toMatchObject({ productId: 'coins_1500', coins: 1500, kind: 'purchase', applied: false });
+    expect(docs.get('uid1/GPA.1')).toMatchObject({
+      productId: 'coins_1500',
+      coins: 1500,
+      kind: 'purchase',
+      applied: false,
+    });
   });
 
   it('grants the starter pack with its theme', async () => {
     const { store, docs } = grantStore();
-    await handleEvent(store, ev({ type: 'INITIAL_PURCHASE', product_id: 'starter_pack', transaction_id: 'GPA.2' }));
-    expect(docs.get('uid1/GPA.2')).toMatchObject({ coins: 1500, hammers: 5, shakes: 5, rerolls: 5, theme: 'aurora' });
+    await handleEvent(
+      store,
+      ev({ type: 'INITIAL_PURCHASE', product_id: 'starter_pack', transaction_id: 'GPA.2' }),
+    );
+    expect(docs.get('uid1/GPA.2')).toMatchObject({
+      coins: 1500,
+      hammers: 5,
+      shakes: 5,
+      rerolls: 5,
+      theme: 'aurora',
+    });
   });
 
   it('refunds write a negative grant', async () => {
     const { store, docs } = grantStore();
     await handleEvent(store, ev({}));
     expect(await handleEvent(store, ev({ type: 'REFUND', id: 'evt3' }))).toBe('refunded');
-    expect(docs.get('uid1/GPA.1:refund')).toMatchObject({ coins: -1500, kind: 'refund', theme: null });
+    expect(docs.get('uid1/GPA.1:refund')).toMatchObject({
+      coins: -1500,
+      kind: 'refund',
+      theme: null,
+    });
   });
 
   it('TRANSFER never re-grants; guests and entitlement-only products are ignored', async () => {
     const { store, docs } = grantStore();
     expect(await handleEvent(store, ev({ type: 'TRANSFER' }))).toBe('ignored');
     expect(await handleEvent(store, ev({ app_user_id: `${ANONYMOUS_PREFIX}abc` }))).toBe('ignored');
-    expect(await handleEvent(store, ev({ product_id: 'vip_monthly', type: 'RENEWAL' }))).toBe('ignored');
+    expect(await handleEvent(store, ev({ product_id: 'vip_monthly', type: 'RENEWAL' }))).toBe(
+      'ignored',
+    );
     expect(await handleEvent(store, ev({ product_id: 'remove_ads' }))).toBe('ignored');
     expect(await handleEvent(store, ev({ product_id: 'unknown' }))).toBe('ignored');
     expect(docs.size).toBe(0);

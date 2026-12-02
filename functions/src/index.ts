@@ -41,7 +41,9 @@ const dailyStore: DailyStore = {
     return snap.exists ? { score: snap.data()!.score as number } : null;
   },
   setEntry: async (dateKey, uid, entry) => {
-    await db.doc(`leaderboards/${dateKey}/entries/${uid}`).set({ ...entry, createdAt: FieldValue.serverTimestamp() });
+    await db
+      .doc(`leaderboards/${dateKey}/entries/${uid}`)
+      .set({ ...entry, createdAt: FieldValue.serverTimestamp() });
   },
 };
 
@@ -92,11 +94,15 @@ export const submitDailyScore = onCall({ memory: '512MiB', timeoutSeconds: 60 },
   wrap(() =>
     submitLogic(
       dailyStore,
-      request.auth ? { uid: request.auth.uid, name: (request.auth.token.name as string | undefined) ?? null } : null,
+      request.auth
+        ? { uid: request.auth.uid, name: (request.auth.token.name as string | undefined) ?? null }
+        : null,
       request.data,
       Date.now(),
     ),
   ),
 );
 
-export const deleteMyAccount = onCall((request) => wrap(() => deleteAccountLogic(accountStore, request.auth?.uid)));
+export const deleteMyAccount = onCall((request) =>
+  wrap(() => deleteAccountLogic(accountStore, request.auth?.uid)),
+);

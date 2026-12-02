@@ -9,7 +9,10 @@ export interface AccountStore {
   deleteAuthUser(uid: string): Promise<void>;
 }
 
-export async function deleteMyAccount(store: AccountStore, uid: string | null | undefined): Promise<{ deleted: true }> {
+export async function deleteMyAccount(
+  store: AccountStore,
+  uid: string | null | undefined,
+): Promise<{ deleted: true }> {
   if (!uid) throw new FnError('unauthenticated', 'Sign in first.');
   await store.deleteLeaderboardEntries(uid);
   await store.deleteUserData(uid);

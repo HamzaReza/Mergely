@@ -81,17 +81,23 @@ function union(a: string[], b: string[], cap = Infinity): string[] {
 }
 
 export type MergeResult =
-  | { kind: 'merged'; patch: Partial<ProgressState>; push: CloudSave }
-  | { kind: 'newer-schema' };
+  { kind: 'merged'; patch: Partial<ProgressState>; push: CloudSave } | { kind: 'newer-schema' };
 
-export function mergeSaves(local: LocalSave, remote: CloudSave | null, uid: string, now: number): MergeResult {
+export function mergeSaves(
+  local: LocalSave,
+  remote: CloudSave | null,
+  uid: string,
+  now: number,
+): MergeResult {
   if (remote && remote.v > PROGRESS_VERSION) return { kind: 'newer-schema' };
   if (!remote) {
     const push = toCloud(local);
     return {
       kind: 'merged',
       push,
-      patch: { sync: { accountUid: uid, lastSyncedBalances: pickBalances(local), lastSyncAt: now } },
+      patch: {
+        sync: { accountUid: uid, lastSyncedBalances: pickBalances(local), lastSyncAt: now },
+      },
     };
   }
   const baseline = local.sync.accountUid === uid ? local.sync.lastSyncedBalances : null;
@@ -108,7 +114,9 @@ export function mergeSaves(local: LocalSave, remote: CloudSave | null, uid: stri
     else if (e.verified !== r.verified) history[date] = e.verified ? e : r;
     else history[date] = e.score >= r.score ? e : r;
   }
-  const discovered = Array.from({ length: 11 }, (_, i) => Boolean(local.discoveredTiers[i] || remote.discoveredTiers[i]));
+  const discovered = Array.from({ length: 11 }, (_, i) =>
+    Boolean(local.discoveredTiers[i] || remote.discoveredTiers[i]),
+  );
   const giftLocalNewer = (local.lastGiftDate ?? '') >= (remote.lastGiftDate ?? '');
   const merged: Omit<CloudSave, 'v'> = {
     bestScore: Math.max(local.bestScore, remote.bestScore),
@@ -123,7 +131,11 @@ export function mergeSaves(local: LocalSave, remote: CloudSave | null, uid: stri
     giftDayIndex: Math.max(local.giftDayIndex, remote.giftDayIndex),
     lastGiftDate: giftLocalNewer ? local.lastGiftDate : remote.lastGiftDate,
     ownedThemes: union(local.ownedThemes, remote.ownedThemes),
-    processedTransactions: union(remote.processedTransactions, local.processedTransactions, MAX_TRANSACTIONS),
+    processedTransactions: union(
+      remote.processedTransactions,
+      local.processedTransactions,
+      MAX_TRANSACTIONS,
+    ),
     tutorialDone: local.tutorialDone || remote.tutorialDone,
   };
   return {

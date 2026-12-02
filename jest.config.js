@@ -17,7 +17,10 @@ module.exports = {
       displayName: 'app',
       preset: 'jest-expo',
       testMatch: ['<rootDir>/__tests__/app/**/*.test.ts?(x)'],
-      setupFiles: ['<rootDir>/__tests__/app/setup.ts'],
+      setupFiles: [
+        '<rootDir>/__tests__/app/setup.ts',
+        '<rootDir>/node_modules/@react-native-google-signin/google-signin/jest/build/jest/setup.js',
+      ],
       resolver: 'react-native-worklets/jest/resolver.js',
       moduleNameMapper: aliases,
     },

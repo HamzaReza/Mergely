@@ -50,25 +50,34 @@ export async function submitDailyScore(
 ): Promise<{ verified: boolean; score: number }> {
   if (!caller) throw new FnError('unauthenticated', 'Sign in to submit.');
   const body = (data ?? {}) as { replay?: unknown; claimedScore?: unknown; region?: unknown };
-  if (JSON.stringify(body).length > MAX_PAYLOAD_BYTES) throw new FnError('invalid-argument', 'Payload too large.');
+  if (JSON.stringify(body).length > MAX_PAYLOAD_BYTES)
+    throw new FnError('invalid-argument', 'Payload too large.');
   const problem = validateReplay(body.replay);
   if (problem) throw new FnError('invalid-argument', `Bad replay: ${problem}`);
   const replay = body.replay as Replay;
-  if (typeof body.claimedScore !== 'number' || !Number.isInteger(body.claimedScore) || body.claimedScore < 0) {
+  if (
+    typeof body.claimedScore !== 'number' ||
+    !Number.isInteger(body.claimedScore) ||
+    body.claimedScore < 0
+  ) {
     throw new FnError('invalid-argument', 'Bad score.');
   }
   // dateKey must be today (UTC) +/- one day, and the seed must be that day's.
   const allowed = [utcKey(now - 86_400_000), utcKey(now), utcKey(now + 86_400_000)];
   if (!allowed.includes(replay.dateKey)) throw new FnError('failed-precondition', 'Wrong date.');
-  if (replay.seed !== dailySeed(replay.dateKey)) throw new FnError('invalid-argument', 'Wrong seed.');
+  if (replay.seed !== dailySeed(replay.dateKey))
+    throw new FnError('invalid-argument', 'Wrong seed.');
 
   const count = await store.countSubmission(caller.uid, replay.dateKey);
-  if (count > MAX_SUBMISSIONS_PER_DAY) throw new FnError('resource-exhausted', 'Too many submissions today.');
+  if (count > MAX_SUBMISSIONS_PER_DAY)
+    throw new FnError('resource-exhausted', 'Too many submissions today.');
 
   const result = simulateReplay(replay, MODE_DAILY);
-  if (!result.consistent || result.score !== body.claimedScore) return { verified: false, score: result.score };
+  if (!result.consistent || result.score !== body.claimedScore)
+    return { verified: false, score: result.score };
 
-  const region = typeof body.region === 'string' && /^[A-Z]{2}$/.test(body.region) ? body.region : '';
+  const region =
+    typeof body.region === 'string' && /^[A-Z]{2}$/.test(body.region) ? body.region : '';
   const existing = await store.getEntry(replay.dateKey, caller.uid);
   if (!existing || result.score > existing.score) {
     await store.setEntry(replay.dateKey, caller.uid, {
