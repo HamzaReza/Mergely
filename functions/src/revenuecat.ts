@@ -2,7 +2,9 @@
 // each purchase becomes users/{uid}/grants/{transactionId}, written once
 // (idempotent), which the app listens to and applies. Guests (anonymous
 // RevenueCat ids) are fulfilled on the device. TRANSFER never re-grants;
-// REFUND writes a negative grant.
+// a refund writes a negative grant. RevenueCat has no REFUND event type: a
+// Play refund arrives as CANCELLATION with cancel_reason CUSTOMER_SUPPORT
+// (other cancel reasons are subscription lifecycle and grant nothing).
 
 import { timingSafeEqual } from 'node:crypto';
 
@@ -15,6 +17,8 @@ export interface RcEvent {
   product_id?: string;
   transaction_id?: string;
   original_transaction_id?: string;
+  /** Set on CANCELLATION; CUSTOMER_SUPPORT means the purchase was refunded. */
+  cancel_reason?: string;
 }
 
 export interface GrantDoc {
@@ -45,6 +49,15 @@ export function authorized(header: string | undefined, secret: string): boolean 
 
 export const ANONYMOUS_PREFIX = '$RCAnonymousID:';
 const GRANTING = new Set(['INITIAL_PURCHASE', 'NON_RENEWING_PURCHASE']);
+const REFUND_CANCEL_REASON = 'CUSTOMER_SUPPORT';
+
+/** True for a refund. 'REFUND' is kept in case RevenueCat ever sends it literally. */
+export function isRefund(event: RcEvent): boolean {
+  return (
+    event.type === 'REFUND' ||
+    (event.type === 'CANCELLATION' && event.cancel_reason === REFUND_CANCEL_REASON)
+  );
+}
 
 function toDoc(productId: string, g: Grant, kind: GrantDoc['kind'], eventId: string): GrantDoc {
   const sign = kind === 'refund' ? -1 : 1;
@@ -79,7 +92,7 @@ export async function handleEvent(store: GrantStore, event: RcEvent): Promise<Ev
     );
     return ok ? 'granted' : 'duplicate';
   }
-  if (event.type === 'REFUND') {
+  if (isRefund(event)) {
     const ok = await store.createIfAbsent(
       uid,
       `${tx}:refund`,

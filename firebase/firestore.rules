@@ -58,12 +58,20 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && validSave(request.resource.data);
       allow delete: if false;
 
-      // Written only by the RevenueCat webhook; the app may only mark one applied.
+      // Written only by the RevenueCat webhook. The app may only claim a grant
+      // that is still unapplied: applied false -> true, appliedAt = server
+      // time and claimedBy = the claiming install's id (1-64 characters).
       match /grants/{grantId} {
         allow read: if isOwner(uid);
         allow update: if isOwner(uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['applied'])
-          && request.resource.data.applied == true;
+          && resource.data.applied == false
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['applied', 'appliedAt', 'claimedBy'])
+          && request.resource.data.applied == true
+          && request.resource.data.appliedAt == request.time
+          && request.resource.data.claimedBy is string
+          && request.resource.data.claimedBy.size() > 0
+          && request.resource.data.claimedBy.size() <= 64;
         allow create, delete: if false;
       }
     }

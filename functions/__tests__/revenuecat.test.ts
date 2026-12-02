@@ -48,15 +48,28 @@ describe('handleEvent', () => {
     });
   });
 
-  it('refunds write a negative grant', async () => {
+  it('a refund (CANCELLATION with cancel_reason CUSTOMER_SUPPORT) writes a negative grant once', async () => {
     const { store, docs } = grantStore();
     await handleEvent(store, ev({}));
-    expect(await handleEvent(store, ev({ type: 'REFUND', id: 'evt3' }))).toBe('refunded');
+    const refund = ev({ type: 'CANCELLATION', cancel_reason: 'CUSTOMER_SUPPORT', id: 'evt3' });
+    expect(await handleEvent(store, refund)).toBe('refunded');
+    expect(await handleEvent(store, { ...refund, id: 'evt4' })).toBe('duplicate');
     expect(docs.get('uid1/GPA.1:refund')).toMatchObject({
       coins: -1500,
       kind: 'refund',
       theme: null,
     });
+  });
+
+  it('other cancellations grant nothing; a literal REFUND type still refunds', async () => {
+    const { store, docs } = grantStore();
+    for (const reason of ['UNSUBSCRIBE', 'BILLING_ERROR', 'DEVELOPER_INITIATED', undefined]) {
+      expect(await handleEvent(store, ev({ type: 'CANCELLATION', cancel_reason: reason }))).toBe(
+        'ignored',
+      );
+    }
+    expect(docs.size).toBe(0);
+    expect(await handleEvent(store, ev({ type: 'REFUND' }))).toBe('refunded');
   });
 
   it('TRANSFER never re-grants; guests and entitlement-only products are ignored', async () => {

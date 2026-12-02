@@ -103,10 +103,32 @@ describe('grants', () => {
     ),
   );
 
-  it('owner can read and only mark applied', async () => {
-    await assertSucceeds(getDoc(doc(alice(), 'users/alice/grants/GPA.1')));
-    await assertSucceeds(updateDoc(doc(alice(), 'users/alice/grants/GPA.1'), { applied: true }));
-    await assertFails(updateDoc(doc(alice(), 'users/alice/grants/GPA.1'), { coins: 99999 }));
+  const claim = (over: Record<string, unknown> = {}) => ({
+    applied: true,
+    appliedAt: serverTimestamp(),
+    claimedBy: 'install-1',
+    ...over,
+  });
+
+  it('owner can read and claim an unapplied grant once', async () => {
+    const ref = doc(alice(), 'users/alice/grants/GPA.1');
+    await assertSucceeds(getDoc(ref));
+    await assertSucceeds(updateDoc(ref, claim()));
+    // Already applied: a second claim (another device) is refused.
+    await assertFails(updateDoc(ref, claim({ claimedBy: 'install-2' })));
+  });
+
+  it('a claim sets exactly applied, appliedAt (server time) and claimedBy', async () => {
+    const ref = doc(alice(), 'users/alice/grants/GPA.1');
+    await assertFails(updateDoc(ref, { coins: 99999 }));
+    await assertFails(updateDoc(ref, claim({ coins: 99999 })));
+    await assertFails(updateDoc(ref, { applied: true }));
+    await assertFails(updateDoc(ref, claim({ applied: false })));
+    await assertFails(updateDoc(ref, claim({ appliedAt: new Date(0) })));
+    await assertFails(updateDoc(ref, claim({ claimedBy: '' })));
+    await assertFails(updateDoc(ref, claim({ claimedBy: 'x'.repeat(65) })));
+    await assertFails(updateDoc(ref, claim({ claimedBy: 42 })));
+    await assertFails(updateDoc(doc(bob(), 'users/alice/grants/GPA.1'), claim()));
   });
 
   it('clients can never create grants', async () => {
