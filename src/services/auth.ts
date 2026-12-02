@@ -29,6 +29,18 @@ export function onAuthChange(l: AuthListener): () => void {
   return () => listeners.delete(l);
 }
 
+type BeforeSignOut = () => Promise<void>;
+const beforeSignOut = new Set<BeforeSignOut>();
+
+/**
+ * Work that needs the account still signed in (the cloud save's final push).
+ * Each hook caps its own wait; sign-out continues whatever they do.
+ */
+export function onBeforeSignOut(hook: BeforeSignOut): () => void {
+  beforeSignOut.add(hook);
+  return () => beforeSignOut.delete(hook);
+}
+
 let started = false;
 
 export function initAuth(): void {
@@ -87,9 +99,20 @@ export async function signInWithGoogle(): Promise<SignInResult> {
 }
 
 export async function signOut(): Promise<void> {
+  if (!firebase()) return;
+  track('sign_out', {});
+  await Promise.all(
+    [...beforeSignOut].map((hook) =>
+      hook().catch((e) => logger.warn('before sign-out hook failed', e)),
+    ),
+  );
+  await endSession();
+}
+
+/** Google and Firebase sign-out, without the before-sign-out hooks. */
+async function endSession(): Promise<void> {
   const fb = firebase();
   if (!fb) return;
-  track('sign_out', {});
   try {
     await GoogleSignin.signOut();
   } catch (e) {
@@ -104,7 +127,9 @@ export async function deleteMyAccount(): Promise<boolean> {
   if (!fb || !fb.auth.currentUser) return false;
   try {
     await httpsCallable(fb.functions, 'deleteMyAccount')({});
-    await signOut();
+    // No final push: it would write the deleted save back.
+    track('sign_out', {});
+    await endSession();
     return true;
   } catch (e) {
     logger.warn('delete account failed', e);

@@ -7,6 +7,8 @@
 //    the real units. A release without unit ids gets no ads (warned).
 // A full-screen ad is its own Activity: AppState reports background while it
 // shows, so audio is held explicitly for the ad and resumed after it closes.
+// A show always settles: on CLOSED, on a rejected show(), or on an ERROR event
+// while it is up (an ad that fails to present sends ERROR and never CLOSED).
 
 import { create } from 'zustand';
 
@@ -75,6 +77,12 @@ let Ads: AdsModule | null = null;
 let rewarded: RewardedAdT | null = null;
 let interstitial: InterstitialAdT | null = null;
 const backoff = { rewarded: 1000, interstitial: 1000 };
+type AdFormat = 'rewarded' | 'interstitial';
+/** The ad on screen per format and how to settle its show. */
+const activeShow: Record<AdFormat, { ad: object; finish: () => void } | null> = {
+  rewarded: null,
+  interstitial: null,
+};
 const sessionStartedAt = Date.now();
 /** Daily games never get interstitials. */
 let lastGameDaily = false;
@@ -94,59 +102,110 @@ function setShowing(on: boolean): void {
 function loadRewarded(): void {
   if (!Ads || !useAds.getState().canRequest) return;
   const id = useAds.getState().mode === 'test' ? Ads.TestIds.REWARDED : REWARDED_ID;
-  rewarded = Ads.RewardedAd.createForAdRequest(id);
-  rewarded.addAdEventListener(Ads.RewardedAdEventType.LOADED, () => {
+  const ad = Ads.RewardedAd.createForAdRequest(id);
+  rewarded = ad;
+  ad.addAdEventListener(Ads.RewardedAdEventType.LOADED, () => {
     backoff.rewarded = 1000;
     useAds.setState({ rewardedReady: true });
   });
-  rewarded.addAdEventListener(Ads.AdEventType.ERROR, () => {
+  ad.addAdEventListener(Ads.AdEventType.ERROR, () => {
+    const show = activeShow.rewarded;
+    if (show?.ad === ad) {
+      show.finish(); // failed to show: settles and loads the next one
+      return;
+    }
     track('ad_load_failed', { format: 'rewarded' });
     useAds.setState({ rewardedReady: false });
     setTimeout(loadRewarded, backoff.rewarded);
     backoff.rewarded = Math.min(backoff.rewarded * 2, MAX_BACKOFF_MS);
   });
-  rewarded.load();
+  ad.load();
 }
 
 function loadInterstitial(): void {
   if (!Ads || !useAds.getState().canRequest) return;
   const id = useAds.getState().mode === 'test' ? Ads.TestIds.INTERSTITIAL : INTERSTITIAL_ID;
-  interstitial = Ads.InterstitialAd.createForAdRequest(id);
-  interstitial.addAdEventListener(Ads.AdEventType.LOADED, () => {
+  const ad = Ads.InterstitialAd.createForAdRequest(id);
+  interstitial = ad;
+  ad.addAdEventListener(Ads.AdEventType.LOADED, () => {
     backoff.interstitial = 1000;
     useAds.setState({ interstitialReady: true });
   });
-  interstitial.addAdEventListener(Ads.AdEventType.ERROR, () => {
+  ad.addAdEventListener(Ads.AdEventType.ERROR, () => {
+    const show = activeShow.interstitial;
+    if (show?.ad === ad) {
+      show.finish();
+      return;
+    }
     track('ad_load_failed', { format: 'interstitial' });
     useAds.setState({ interstitialReady: false });
     setTimeout(loadInterstitial, backoff.interstitial);
     backoff.interstitial = Math.min(backoff.interstitial * 2, MAX_BACKOFF_MS);
   });
-  interstitial.load();
+  ad.load();
+}
+
+type ConsentInfo = import('react-native-google-mobile-ads').AdsConsentInfo;
+
+/**
+ * UMP consent. Offline, requestInfoUpdate or the form can fail: UMP still has
+ * the answer stored from an earlier run, so getConsentInfo() is used instead
+ * of giving up on ads for the session.
+ */
+async function gatherConsent(A: AdsModule): Promise<ConsentInfo> {
+  try {
+    await A.AdsConsent.requestInfoUpdate();
+  } catch (e) {
+    logger.warn('ads: consent info update failed; using the stored consent', e);
+  }
+  try {
+    return await A.AdsConsent.loadAndShowConsentFormIfRequired();
+  } catch (e) {
+    logger.warn('ads: consent form failed', e);
+    return A.AdsConsent.getConsentInfo();
+  }
+}
+
+/** Records UMP's answer; false when ads may not be requested. */
+function applyConsent(A: AdsModule, info: ConsentInfo): boolean {
+  useAds.setState({
+    privacyOptionsRequired:
+      info.privacyOptionsRequirementStatus === A.AdsConsentPrivacyOptionsRequirementStatus.REQUIRED,
+  });
+  if (info.canRequestAds) return true;
+  // Consent withdrawn (or never given): stop requesting and showing ads. The
+  // SDK cannot be de-initialised; it just gets no more requests.
+  useAds.setState({ canRequest: false, rewardedReady: false, interstitialReady: false });
+  rewarded = null;
+  interstitial = null;
+  return false;
+}
+
+let sdkStarted = false;
+
+async function startSdk(A: AdsModule): Promise<void> {
+  if (!sdkStarted) {
+    const mobileAds = A.default();
+    await mobileAds.setRequestConfiguration({
+      maxAdContentRating: A.MaxAdContentRating.PG,
+      tagForChildDirectedTreatment: false,
+      tagForUnderAgeOfConsent: false,
+    });
+    await mobileAds.initialize();
+    sdkStarted = true;
+  }
+  useAds.setState({ canRequest: true });
+  loadRewarded();
+  loadInterstitial();
 }
 
 async function startReal(): Promise<void> {
   // Required lazily: nothing ad-related loads before the 5th game.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   Ads = require('react-native-google-mobile-ads') as AdsModule;
-  const consent = await Ads.AdsConsent.gatherConsent();
-  useAds.setState({
-    privacyOptionsRequired:
-      consent.privacyOptionsRequirementStatus ===
-      Ads.AdsConsentPrivacyOptionsRequirementStatus.REQUIRED,
-  });
   // Without consent, release builds show no ads at all.
-  if (!consent.canRequestAds) return;
-  const mobileAds = Ads.default();
-  await mobileAds.setRequestConfiguration({
-    maxAdContentRating: Ads.MaxAdContentRating.PG,
-    tagForChildDirectedTreatment: false,
-    tagForUnderAgeOfConsent: false,
-  });
-  await mobileAds.initialize();
-  useAds.setState({ canRequest: true });
-  loadRewarded();
-  loadInterstitial();
+  if (!applyConsent(Ads, await gatherConsent(Ads))) return;
+  await startSdk(Ads);
 }
 
 /** Starts consent and the SDK. Called when the player starts their 5th game. */
@@ -163,12 +222,16 @@ export function startAds(): void {
   startReal().catch((e) => logger.warn('ads: start failed', e));
 }
 
-/** Settings -> Ad privacy options (only offered when UMP requires it). */
+/**
+ * Settings -> Ad privacy options (only offered when UMP requires it). The new
+ * answer is applied either way: a withdrawal stops ads, a grant starts them.
+ */
 export async function showPrivacyOptions(): Promise<void> {
-  if (!Ads) return;
+  const A = Ads;
+  if (!A) return;
   try {
-    const info = await Ads.AdsConsent.showPrivacyOptionsForm();
-    if (info.canRequestAds && !useAds.getState().canRequest) await startReal();
+    const info = await A.AdsConsent.showPrivacyOptionsForm();
+    if (applyConsent(A, info) && !useAds.getState().canRequest) await startSdk(A);
   } catch (e) {
     logger.warn('ads: privacy options failed', e);
   }
@@ -212,20 +275,25 @@ export function showRewarded(): Promise<boolean> {
   const A = Ads;
   return new Promise((resolve) => {
     let earned = false;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (activeShow.rewarded?.ad === ad) activeShow.rewarded = null;
+      setShowing(false);
+      loadRewarded();
+      resolve(earned);
+    };
     useAds.setState({ rewardedReady: false });
     ad.addAdEventListener(A.RewardedAdEventType.EARNED_REWARD, () => {
       earned = true;
     });
-    ad.addAdEventListener(A.AdEventType.CLOSED, () => {
-      setShowing(false);
-      loadRewarded();
-      resolve(earned);
-    });
+    ad.addAdEventListener(A.AdEventType.CLOSED, finish);
+    activeShow.rewarded = { ad, finish };
     setShowing(true);
-    ad.show().catch(() => {
-      setShowing(false);
-      loadRewarded();
-      resolve(false);
+    ad.show().catch((e) => {
+      logger.warn('ads: rewarded did not show', e);
+      finish();
     });
   });
 }
@@ -238,17 +306,22 @@ export function showInterstitial(): Promise<boolean> {
   if (!Ads || !ad) return Promise.resolve(false);
   const A = Ads;
   return new Promise((resolve) => {
+    let done = false;
+    const finish = (shown: boolean) => {
+      if (done) return;
+      done = true;
+      if (activeShow.interstitial?.ad === ad) activeShow.interstitial = null;
+      setShowing(false);
+      loadInterstitial();
+      resolve(shown);
+    };
     useAds.setState({ interstitialReady: false });
-    ad.addAdEventListener(A.AdEventType.CLOSED, () => {
-      setShowing(false);
-      loadInterstitial();
-      resolve(true);
-    });
+    ad.addAdEventListener(A.AdEventType.CLOSED, () => finish(true));
+    activeShow.interstitial = { ad, finish: () => finish(false) };
     setShowing(true);
-    ad.show().catch(() => {
-      setShowing(false);
-      loadInterstitial();
-      resolve(false);
+    ad.show().catch((e) => {
+      logger.warn('ads: interstitial did not show', e);
+      finish(false);
     });
   });
 }

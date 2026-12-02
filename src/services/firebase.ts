@@ -5,7 +5,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, getReactNativePersistence, initializeAuth, type Auth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getFirestore, initializeFirestore, type Firestore } from 'firebase/firestore';
 import { getFunctions, type Functions } from 'firebase/functions';
 
 import { logger } from '@/utils/logger';
@@ -49,7 +49,15 @@ export function firebase(): FirebaseServices | null {
     } catch {
       auth = getAuth(app); // already initialised (fast refresh)
     }
-    services = { app, auth, db: getFirestore(app), functions: getFunctions(app) };
+    // The JS SDK's default WebChannel transport is unreliable on React Native
+    // (listeners and transactions stall); long polling always works.
+    let db: Firestore;
+    try {
+      db = initializeFirestore(app, { experimentalForceLongPolling: true });
+    } catch {
+      db = getFirestore(app); // already initialised (fast refresh)
+    }
+    services = { app, auth, db, functions: getFunctions(app) };
   } catch (e) {
     logger.warn('firebase: init failed', e);
     return null;

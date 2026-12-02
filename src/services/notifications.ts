@@ -3,10 +3,14 @@
 // after the 15th if dismissed; the system dialog only after "Remind me".
 // On every foreground and relevant change: cancel everything and schedule the
 // plan from notificationPlanner (strings localized at scheduling time).
+// The OS permission is re-read at start and on every foreground (it can change
+// in Android settings); once Android will no longer show its dialog
+// (canAskAgain false) the soft prompt is not offered.
 
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance } from 'expo-notifications';
+import { AndroidImportance, type NotificationResponse } from 'expo-notifications';
 import { AppState, Platform } from 'react-native';
+import { create } from 'zustand';
 
 import { planReminders, type Reminder } from '@/game/notificationPlanner';
 import i18n from '@/i18n';
@@ -24,11 +28,26 @@ export function setInGame(on: boolean): void {
   inGame = on;
 }
 
+interface PermissionState {
+  /** The OS permission has been read at least once this session. */
+  known: boolean;
+  /** Android still shows its dialog when asked. */
+  canAskAgain: boolean;
+}
+
+/** Not persisted: read from the OS at start and on every foreground. */
+export const useNotificationPermission = create<PermissionState>(() => ({
+  known: false,
+  canAskAgain: true,
+}));
+
 export function shouldOfferPrompt(
   n: { asked: boolean; askedCount: number; granted: boolean },
   gamesPlayed: number,
+  permission: PermissionState = { known: true, canAskAgain: true },
 ): boolean {
-  if (n.granted) return false;
+  // Never before the permission was read, nor when Android would not prompt.
+  if (n.granted || !permission.known || !permission.canAskAgain) return false;
   if (n.askedCount === 0) return gamesPlayed >= FIRST_PROMPT_AFTER_GAMES;
   if (n.askedCount === 1) return gamesPlayed >= SECOND_PROMPT_AFTER_GAMES;
   return false;
@@ -115,6 +134,7 @@ export async function requestPermission(): Promise<boolean> {
   try {
     await ensureChannel();
     const res = await Notifications.requestPermissionsAsync();
+    useNotificationPermission.setState({ known: true, canAskAgain: res.canAskAgain });
     useProgress.setState((s) => ({
       notifications: {
         ...s.notifications,
@@ -137,6 +157,44 @@ export function dismissPrompt(): void {
   }));
 }
 
+/** Reads the OS permission into progress (granted) and the session store (canAskAgain). */
+export async function syncPermission(): Promise<void> {
+  try {
+    const p = await Notifications.getPermissionsAsync();
+    useNotificationPermission.setState({ known: true, canAskAgain: p.canAskAgain });
+    if (useProgress.getState().notifications.granted !== p.granted)
+      useProgress.setState((s) => ({ notifications: { ...s.notifications, granted: p.granted } }));
+  } catch (e) {
+    logger.warn('notifications: permission read failed', e);
+  }
+}
+
+/** Each tap is routed once (a cold-start tap can also reach the listener). */
+const handledResponses = new Set<string>();
+
+function takeUrl(response: NotificationResponse): string | null {
+  const key = `${response.notification.request.identifier}@${response.notification.date}`;
+  if (handledResponses.has(key)) return null;
+  handledResponses.add(key);
+  const url = response.notification.request.content.data?.url;
+  return typeof url === 'string' ? url : null;
+}
+
+/**
+ * The tap that launched the app (cold start) is not delivered to the response
+ * listener, which is added after the first frame: read it once and clear it.
+ */
+function readLaunchResponse(): NotificationResponse | null {
+  try {
+    const response = Notifications.getLastNotificationResponse();
+    if (response) Notifications.clearLastNotificationResponse();
+    return response;
+  } catch (e) {
+    logger.warn('notifications: reading the launch tap failed', e);
+    return null;
+  }
+}
+
 let started = false;
 
 export function initNotifications(onOpen: (url: string) => void): void {
@@ -151,18 +209,17 @@ export function initNotifications(onOpen: (url: string) => void): void {
     }),
   });
   Notifications.addNotificationResponseReceivedListener((response) => {
-    const url = response.notification.request.content.data?.url;
-    if (typeof url === 'string') onOpen(url);
+    const url = takeUrl(response);
+    if (url !== null) onOpen(url);
   });
+  const launch = readLaunchResponse();
+  const launchUrl = launch ? takeUrl(launch) : null;
+  if (launchUrl !== null) onOpen(launchUrl);
   // Keep the stored permission in sync (it can change in Android settings).
-  Notifications.getPermissionsAsync()
-    .then((p) =>
-      useProgress.setState((s) => ({ notifications: { ...s.notifications, granted: p.granted } })),
-    )
-    .then(() => reschedule())
-    .catch(() => undefined);
+  const refresh = () => void syncPermission().then(() => reschedule());
+  refresh();
   AppState.addEventListener('change', (state) => {
-    if (state === 'active') void reschedule();
+    if (state === 'active') refresh();
   });
   let timer: ReturnType<typeof setTimeout> | null = null;
   const later = () => {

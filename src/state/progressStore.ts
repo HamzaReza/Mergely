@@ -16,7 +16,11 @@ import {
   recordDailyPlayed,
   spendCoins as spendCoinsRule,
 } from '@/game/economy';
-import { applyGrant as applyGrantRule, type GrantInput } from '@/game/fulfillment';
+import {
+  applyGrant as applyGrantRule,
+  type GrantInput,
+  type PendingPurchase,
+} from '@/game/fulfillment';
 import {
   applyMissionEvents,
   claimChest as claimChestRule,
@@ -65,6 +69,13 @@ export interface ProgressState {
   activeTheme: string;
   entitlements: { noAds: boolean; vip: boolean };
   processedTransactions: string[];
+  /** Guest purchases whose payment is still pending (granted once it completes). */
+  pendingPurchases: PendingPurchase[];
+  /**
+   * Random id of this install, written as claimedBy when it claims a server
+   * grant, so a claim lost to a crash can be found and applied again.
+   */
+  installId: string;
   starterPackExpiresAt: number | null;
   starterPackPurchased: boolean;
   ads: {
@@ -89,6 +100,10 @@ export interface ProgressState {
     lastSyncedBalances: { coins: number; hammers: number; shakes: number; rerolls: number } | null;
     lastSyncAt: number;
   };
+}
+
+function createInstallId(now: number): string {
+  return `${now.toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
 export function defaultProgress(now: number = Date.now()): ProgressState {
@@ -120,6 +135,8 @@ export function defaultProgress(now: number = Date.now()): ProgressState {
     activeTheme: 'classic',
     entitlements: { noAds: false, vip: false },
     processedTransactions: [],
+    pendingPurchases: [],
+    installId: createInstallId(now),
     starterPackExpiresAt: null,
     starterPackPurchased: false,
     ads: {
@@ -403,6 +420,8 @@ export const useProgress = create<ProgressState & ProgressActions>()(
           // Purchases and the account link are not progress.
           entitlements: keep.entitlements,
           processedTransactions: keep.processedTransactions,
+          pendingPurchases: keep.pendingPurchases,
+          installId: keep.installId,
           starterPackPurchased: keep.starterPackPurchased,
           starterPackExpiresAt: keep.starterPackExpiresAt,
           ads: keep.ads,
@@ -424,3 +443,14 @@ export const useProgress = create<ProgressState & ProgressActions>()(
     },
   ),
 );
+
+/**
+ * Writes the progress store to AsyncStorage now and waits for it. The persist
+ * middleware writes on every change but does not await it; a server grant
+ * that was claimed must reach storage before the app can die.
+ */
+export async function flushProgress(): Promise<void> {
+  const { name, storage, version, partialize } = useProgress.persist.getOptions();
+  if (name === undefined || storage === undefined || partialize === undefined) return;
+  await storage.setItem(name, { state: partialize(useProgress.getState()), version });
+}

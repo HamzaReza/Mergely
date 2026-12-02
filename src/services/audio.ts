@@ -2,7 +2,16 @@
 // docs/DECISIONS.md). One AudioContext per session; every WAV is decoded once;
 // each play is a fresh buffer source, so overlapping sounds need no pools.
 // The context is suspended (not closed) in the background and during ads.
+//
+// This service owns the lifecycle: it follows AppState itself (background
+// suspends, active resumes) and keeps explicit holds (an ad) separate. An ad
+// is its own Activity, so AppState reports background/active around it too;
+// an 'active' during the ad does not resume, only releasing the 'ad' hold
+// does. Suspend/resume transitions run one at a time and each reads the wanted
+// state when it runs, so a quick background + foreground cannot land out of
+// order and leave the output suspended.
 
+import { AppState, type NativeEventSubscription } from 'react-native';
 import { AudioContext, type AudioBuffer } from 'react-native-audio-api';
 
 import { logger } from '@/utils/logger';
@@ -36,26 +45,61 @@ let ctx: AudioContext | null = null;
 let loading: Promise<void> | null = null;
 const buffers = new Map<SoundName, AudioBuffer>();
 let enabled = true;
-/** Reasons the context is currently suspended ('background', 'ad'). */
+/** Explicit reasons the output is held (e.g. 'ad'); background is tracked apart. */
 const holds = new Set<string>();
+/** The app is in the background (or an ad Activity covers it). */
+let inBackground = false;
+let appStateSub: NativeEventSubscription | null = null;
+/** Suspend/resume transitions, chained so they run one at a time. */
+let transitions: Promise<void> = Promise.resolve();
 
-/** Creates the context and decodes every effect. Safe to call more than once. */
+function silenced(): boolean {
+  return inBackground || holds.size > 0;
+}
+
+/** Runs the output while in front with no hold; suspends it otherwise. */
+function syncOutput(): void {
+  const c = ctx;
+  if (c === null) return;
+  transitions = transitions.then(async () => {
+    if (ctx !== c) return;
+    // Not skipped when it looks like a no-op: a source's start() can resume
+    // the context on its own, and repeating a transition is harmless.
+    const wanted = silenced() ? 'suspended' : 'running';
+    try {
+      await (wanted === 'running' ? c.resume() : c.suspend());
+    } catch (e) {
+      logger.warn(`audio: ${wanted} transition failed`, e);
+    }
+  });
+}
+
+/** Creates the context, follows the app state and decodes every effect. Safe to call more than once. */
 export function initAudio(): Promise<void> {
   if (loading) return loading;
+  inBackground = AppState.currentState === 'background';
+  appStateSub = AppState.addEventListener('change', (state) => {
+    if (state === 'background') inBackground = true;
+    else if (state === 'active') inBackground = false;
+    else return;
+    syncOutput();
+  });
   loading = (async () => {
     try {
-      ctx = new AudioContext({ androidOutputProfile: 'media' });
+      const c = new AudioContext({ androidOutputProfile: 'media' });
+      ctx = c;
+      syncOutput();
       const names = Object.keys(SOURCES) as SoundName[];
       await Promise.all(
         names.map(async (name) => {
           try {
-            buffers.set(name, await ctx!.decodeAudioData(SOURCES[name] as number));
+            const buffer = await c.decodeAudioData(SOURCES[name] as number);
+            if (ctx === c) buffers.set(name, buffer);
           } catch (e) {
             logger.warn(`audio: decode failed for ${name}`, e);
           }
         }),
       );
-      if (holds.size > 0) await ctx.suspend();
     } catch (e) {
       logger.warn('audio: init failed', e);
       ctx = null;
@@ -69,7 +113,7 @@ export function setSoundEnabled(on: boolean): void {
 }
 
 export function play(name: SoundName, volume = 1): void {
-  if (!enabled || ctx === null || holds.size > 0) return;
+  if (!enabled || ctx === null || silenced()) return;
   const buffer = buffers.get(name);
   if (!buffer) return;
   try {
@@ -89,20 +133,25 @@ export function play(name: SoundName, volume = 1): void {
   }
 }
 
-/** Suspends output for a reason (background, ad). Never closes the context. */
+/** Suspends output for a reason (an ad). Never closes the context. */
 export function holdAudio(reason: string): void {
   holds.add(reason);
-  if (ctx && ctx.state === 'running') ctx.suspend().catch(() => undefined);
+  syncOutput();
 }
 
-/** Releases a hold; resumes once no reason is left. */
+/** Releases a hold; resumes once no hold is left and the app is in front. */
 export function releaseAudio(reason: string): void {
   holds.delete(reason);
-  if (holds.size === 0 && ctx && ctx.state === 'suspended') ctx.resume().catch(() => undefined);
+  // An ad Activity has just closed, so the app is in front again even if no
+  // 'active' event has arrived yet.
+  if (AppState.currentState !== 'background') inBackground = false;
+  syncOutput();
 }
 
 /** Closes the context on app shutdown only. */
 export async function shutdownAudio(): Promise<void> {
+  appStateSub?.remove();
+  appStateSub = null;
   const c = ctx;
   ctx = null;
   loading = null;
