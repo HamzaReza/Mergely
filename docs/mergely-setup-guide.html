@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mergely Setup Guide</title>
+<style>
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7; --text: #18202f; --muted: #5b6577;
+  --border: #d9dee8; --accent: #c94f1c; --accent-soft: #fdebe2; --warn-bg: #fff6e0; --warn-border: #e9b949;
+  --ok: #1f9d55; --code-bg: #0f172a; --code-text: #e2e8f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+    --border: #2a3450; --accent: #ff8a5c; --accent-soft: #3a2418; --warn-bg: #2b2412; --warn-border: #a7832c;
+    --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+  --border: #2a3450; --accent: #ff8a5c; --accent-soft: #3a2418; --warn-bg: #2b2412; --warn-border: #a7832c;
+  --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+header h1 { margin: 0 0 4px; font-size: 28px; }
+header p { margin: 0; color: var(--muted); }
+.progress { margin: 16px 0 8px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.progress-label { font-size: 13px; color: var(--muted); }
+nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 20px 0; }
+nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+nav.toc a { color: var(--accent); text-decoration: none; }
+@media (max-width: 640px) { nav.toc ol { columns: 1; } }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 20px 0; }
+section h2 { margin: 0 0 4px; font-size: 20px; }
+section .sub { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+h3 { font-size: 16px; margin: 20px 0 8px; }
+ul.steps { list-style: none; padding: 0; margin: 0; }
+ul.steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--surface-2); }
+ul.steps li:first-child { border-top: 0; }
+ul.steps input[type=checkbox] { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--ok); flex: none; }
+ul.steps li.done > div { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border); }
+code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+.cmd { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 70px 12px 14px; margin: 8px 0; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+.cmd .c { color: #7c8aa5; }
+button.copy { position: absolute; top: 8px; right: 8px; background: #26314d; color: #dbe4ff; border: 0; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+button.copy:hover { background: #33416a; }
+.note { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.tbl { overflow-x: auto; }
+.envgrid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.envrow label { display: block; font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 3px; }
+.envrow small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.envrow input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.envrow input:focus, .envrow input:focus-visible { outline: none; box-shadow: none; border-color: var(--accent); }
+.envrow input.bad { border-color: #e5484d; }
+.out-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+pre#envOut { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 14px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; margin: 12px 0 0; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+.tag.secret { background: #fde2e2; color: #9b1c1c; }
+.theme-toggle { float: right; }
+.pidbox { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 0 0 20px; }
+.pidbox .envrow { max-width: 360px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="btn secondary theme-toggle" id="themeBtn" type="button">Toggle theme</button>
+  <h1>Mergely setup guide</h1>
+  <p>Everything to configure before the first real build: Firebase, AdMob, Google Play, RevenueCat, <code>.env</code>, Firebase Functions + Hosting and EAS. Checkboxes and values are saved in this browser only.</p>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="progress-label" id="barLabel">0 of 0 steps done</div>
+</header>
+
+<nav class="toc">
+  <strong>Order to follow</strong> (each step only needs the ones above it)
+  <ol>
+    <li><a href="#firebase">Firebase project</a></li>
+    <li><a href="#admob">AdMob</a></li>
+    <li><a href="#env">Local <code>.env</code> (builder)</a></li>
+    <li><a href="#functions">Functions secret + deploy</a></li>
+    <li><a href="#eas">EAS env + first builds</a></li>
+    <li><a href="#play">Google Play Console</a></li>
+    <li><a href="#revenuecat">RevenueCat</a></li>
+    <li><a href="#webhook">RevenueCat webhook</a></li>
+    <li><a href="#sha">SHA-1 fingerprints</a></li>
+    <li><a href="#final">Final checks</a></li>
+  </ol>
+</nav>
+
+<div class="pidbox">
+  <div class="envrow">
+    <label for="pidInput">Firebase project id</label>
+    <input id="pidInput" spellcheck="false" autocomplete="off">
+    <small>Fills every <code>&lt;project&gt;</code> on this page and the <code>.env</code> defaults. The repo's <code>.firebaserc</code> says <code>mergely-app</code>; if your real id differs, change it there too.</small>
+  </div>
+</div>
+
+<div class="tip"><strong>Three places, in short:</strong> <code>.env</code> (local dev, 19 values) · EAS environment variables (the same values, for every EAS build, including <code>yarn build</code> / <code>yarn preview</code>, which run <code>eas build --local</code> and don't see your gitignored <code>.env</code>) · Firebase Functions (one secret: <code>REVENUECAT_WEBHOOK_SECRET</code>). Everything starting with <code>EXPO_PUBLIC_</code> is public: it ends up inside the APK. Only the webhook secret is truly secret.</div>
+
+<div class="tip"><strong>Start the slow things early:</strong> the RevenueCat service account (<a href="#revenuecat">step 7</a>) can take up to 36 h to become valid, and a new Play developer account needs identity verification. You can start both on day one and carry on with the other steps.</div>
+
+<div class="tip">Nothing is required to run the app in development: without Firebase keys it runs in disabled mode (guest only), without a RevenueCat key the Shop uses a "TEST PURCHASE" mock, and debug builds always show mock ads.</div>
+
+<!-- 1 -->
+<section id="firebase">
+  <h2>1. Firebase project</h2>
+  <p class="sub">The app uses the Firebase <em>JS SDK</em>, so it needs the Web app config. No <code>google-services.json</code>. Details: <code>docs/FIREBASE_SETUP.md</code>.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div>Open <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> → <strong>Add project</strong>. Project id: <code class="pid">mergely-app</code>. Google Analytics is not needed.</div></li>
+    <li><input type="checkbox"><div>Upgrade to the <strong>Blaze</strong> plan (bottom-left → Upgrade). Cloud Functions require it; Mergely's usage normally stays inside the free tier. Set a budget alert in Google Cloud Billing if you like.</div></li>
+    <li><input type="checkbox"><div>Project settings (gear) → General → Your apps → <strong>Add app → Web (&lt;/&gt;)</strong>. Name it "Mergely config". Skip "Firebase Hosting" here. Copy the six <code>firebaseConfig</code> values into the <a href="#env">.env builder</a>:
+      <div class="tbl"><table>
+        <tr><th>firebaseConfig key</th><th>.env variable</th></tr>
+        <tr><td><code>apiKey</code></td><td><code>EXPO_PUBLIC_FIREBASE_API_KEY</code></td></tr>
+        <tr><td><code>authDomain</code></td><td><code>EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN</code></td></tr>
+        <tr><td><code>projectId</code></td><td><code>EXPO_PUBLIC_FIREBASE_PROJECT_ID</code></td></tr>
+        <tr><td><code>storageBucket</code></td><td><code>EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET</code></td></tr>
+        <tr><td><code>messagingSenderId</code></td><td><code>EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID</code></td></tr>
+        <tr><td><code>appId</code></td><td><code>EXPO_PUBLIC_FIREBASE_APP_ID</code></td></tr>
+      </table></div>
+      If any one of them is missing, Firebase stays off and the app runs guest-only.</div></li>
+    <li><input type="checkbox"><div>Same page → <strong>Add app → Android</strong>, package <code>com.mergely.fruit.app</code>. You don't need to download <code>google-services.json</code>. This app entry is where the SHA-1 fingerprints go (<a href="#sha">step 9</a>); add the debug one now.</div></li>
+    <li><input type="checkbox"><div><strong>Authentication</strong> → Get started → Sign-in method → <strong>Google</strong> → Enable, set the support email, Save.</div></li>
+    <li><input type="checkbox"><div>Still in the Google provider → expand <strong>Web SDK configuration</strong> → copy the <strong>Web client ID</strong> → <code>EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID</code>. (Use the <em>Web</em> client of the same project, not the Android one.)</div></li>
+    <li><input type="checkbox"><div><a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">Google Cloud → APIs &amp; Services → OAuth consent screen</a> (same project): add a support email, then either <strong>publish</strong> it ("In production") or add your testers as test users.</div></li>
+    <li><input type="checkbox"><div>Authentication → Settings → <strong>Authorized domains</strong>: make sure <code><span class="pid">mergely-app</span>.web.app</code> and <code><span class="pid">mergely-app</span>.firebaseapp.com</code> are listed (the web delete-account page signs in with Google).</div></li>
+    <li><input type="checkbox"><div><strong>Firestore Database</strong> → Create database → <strong>production mode</strong>, pick a region near your players (can't be changed later). The real rules and indexes are deployed in <a href="#functions">step 4</a>.</div></li>
+    <li><input type="checkbox"><div><code>.firebaserc</code> points at <code class="pid">mergely-app</code> (edit <code>"default"</code> if your id differs).</div></li>
+  </ul>
+</section>
+
+<!-- 2 -->
+<section id="admob">
+  <h2>2. AdMob</h2>
+  <p class="sub">Real IDs are only for production. Preview builds already force Google's test IDs (set in <code>eas.json</code>), and debug builds use a mock ad overlay.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><a href="https://admob.google.com" target="_blank" rel="noopener">admob.google.com</a> → Apps → <strong>Add app</strong> → Android → "Is the app listed on a supported app store?" → <strong>No</strong> (link it to the Play listing later). Name: Mergely.</div></li>
+    <li><input type="checkbox"><div>App settings → copy the <strong>App ID</strong> (<code>ca-app-pub-XXXX<strong>~</strong>YYYY</code>, with a tilde) → <code>EXPO_PUBLIC_ADMOB_ANDROID_APP_ID</code>.</div></li>
+    <li><input type="checkbox"><div>Ad units → Add → <strong>Rewarded</strong> → name "Mergely rewarded" → copy the ID (<code>ca-app-pub-XXXX<strong>/</strong>ZZZZ</code>, with a slash) → <code>EXPO_PUBLIC_ADMOB_REWARDED_ANDROID</code>.</div></li>
+    <li><input type="checkbox"><div>Ad units → Add → <strong>Interstitial</strong> → "Mergely interstitial" → <code>EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID</code>. No banners.</div></li>
+    <li><input type="checkbox"><div>Copy your <strong>publisher id</strong> (<code>pub-XXXXXXXXXXXXXXXX</code>, Account → Settings) → <code>ADMOB_PUBLISHER_ID</code>. The Hosting build writes it into <code>app-ads.txt</code> and refuses to deploy without it.</div></li>
+    <li><input type="checkbox"><div><strong>Privacy &amp; messaging</strong> → create a <strong>GDPR</strong> message for the app (the app shows it through UMP) with <strong>Consent</strong>, <strong>Manage options</strong> and <strong>Do not consent</strong> turned on; keep the commonly used ad partners list. Privacy policy URL: <code>https://<span class="pid">mergely-app</span>.web.app/privacy</code>.</div></li>
+    <li><input type="checkbox"><div><strong>Blocking controls → Categories</strong>: block Dating, Politics, Sexual content, Religion, Sexual &amp; reproductive health, Social casino, Drugs &amp; supplements, Get-rich-quick.</div></li>
+  </ul>
+  <div class="note">Never tap your own real ads. Use the <code>preview</code> build (test ads) or add your phone as a test device in AdMob → Settings → Test devices.</div>
+</section>
+
+<!-- 3 -->
+<section id="env">
+  <h2>3. Local <code>.env</code></h2>
+  <p class="sub">Fill the fields, then copy the result into <code>~/Desktop/Mergely/.env</code>. Values stay in this page only (saved in this browser's storage, never sent anywhere).</p>
+  <div class="cmd"><span class="c"># create the file from the template, then replace its contents</span>
+cd ~/Desktop/Mergely && cp .env.example .env<button class="copy" type="button">Copy</button></div>
+  <div class="envgrid" id="envGrid"></div>
+  <div class="out-actions">
+    <button class="btn" id="copyEnv" type="button">Copy .env contents</button>
+    <button class="btn secondary" id="dlEnv" type="button">Download as .env</button>
+    <button class="btn secondary" id="clearEnv" type="button">Clear fields</button>
+  </div>
+  <pre id="envOut"></pre>
+  <div class="note"><strong>Set the URLs and support email.</strong> Mergely has no built-in defaults for <code>EXPO_PUBLIC_PRIVACY_URL</code>, <code>EXPO_PUBLIC_TERMS_URL</code> and <code>EXPO_PUBLIC_SUPPORT_EMAIL</code>, and <code>.env.example</code> ships with <code>example.com</code> placeholders. The Hosting build refuses to deploy while the support email or publisher id is missing or a placeholder.</div>
+  <div class="note"><strong>Leave <code>EXPO_PUBLIC_REVENUECAT_ANDROID_KEY</code> empty for now.</strong> RevenueCat needs the Play products, which need an uploaded build first; you add the key in <a href="#revenuecat">step 7</a>. Until then the build just has purchases disabled.</div>
+  <div class="note"><code>EXPO_OWNER</code> and <code>EAS_PROJECT_ID</code> stay empty until <code>eas init</code> in <a href="#eas">step 5</a>; <code>app.config.ts</code> reads them from the environment, so you never edit the config file.</div>
+  <h3>After editing <code>.env</code></h3>
+  <div class="cmd"><span class="c"># JS values (EXPO_PUBLIC_*) are inlined at bundle time: restart with a clean cache</span>
+npx expo start -c<button class="copy" type="button">Copy</button></div>
+  <div class="cmd"><span class="c"># AdMob App ID and package go into the native project: regenerate and rebuild</span>
+npx expo prebuild --platform android --clean
+yarn android<button class="copy" type="button">Copy</button></div>
+  <ul class="steps">
+    <li><input type="checkbox"><div><code>.env</code> filled in and saved (it is gitignored, never commit it).</div></li>
+    <li><input type="checkbox"><div>Local debug build starts with Firebase enabled (Google sign-in itself works once the debug SHA-1 from <a href="#sha">step 9</a> is added; you can add that one right away).</div></li>
+  </ul>
+</section>
+
+<!-- 4 -->
+<section id="functions">
+  <h2>4. Firebase Functions secret + deploy <span class="tag secret">secret</span></h2>
+  <p class="sub">Only one value: <code>REVENUECAT_WEBHOOK_SECRET</code>, stored in Google Secret Manager. Do <strong>not</strong> create a <code>functions/.env</code>; nothing reads it.</p>
+  <h3>a. CLI and project</h3>
+  <div class="cmd">yarn global add firebase-tools
+firebase login
+cd ~/Desktop/Mergely
+firebase use <span class="pid">mergely-app</span><button class="copy" type="button">Copy</button></div>
+  <h3>b. Generate the secret</h3>
+  <div class="cmd">openssl rand -hex 32<button class="copy" type="button">Copy</button></div>
+  <p>Or generate one here: <button class="btn secondary" id="genSecret" type="button">Generate</button></p>
+  <div id="secretOut" hidden>
+    <p>Secret (for <code>secrets:set</code>):</p>
+    <div class="cmd"><span id="secretVal"></span><button class="copy" type="button">Copy</button></div>
+    <p>Authorization header value (for RevenueCat, <a href="#webhook">step 8</a>):</p>
+    <div class="cmd"><span id="secretHdr"></span><button class="copy" type="button">Copy</button></div>
+  </div>
+  <h3>c. Store it</h3>
+  <div class="cmd">firebase functions:secrets:set REVENUECAT_WEBHOOK_SECRET<button class="copy" type="button">Copy</button></div>
+  <p>When prompted, paste the <strong>bare hex</strong>, without <code>Bearer</code>. The function strips a leading <code>Bearer </code> from the Authorization header and compares the rest with the secret. If asked to enable the Secret Manager API, say yes.</p>
+  <h3>d. Deploy, in this order</h3>
+  <div class="cmd"><span class="c"># 1. rules + indexes first (always before shipping a client that writes new fields)</span>
+firebase deploy --only firestore
+<span class="c"># 2. functions: revenuecatWebhook, submitDailyScore, deleteMyAccount</span>
+firebase deploy --only functions
+<span class="c"># 3. hosting: builds public/ from hosting/ with your .env values, then uploads</span>
+firebase deploy --only hosting<button class="copy" type="button">Copy</button></div>
+  <div class="cmd"><span class="c"># once: delete old function images so they don't cost money</span>
+firebase functions:artifacts:setpolicy<button class="copy" type="button">Copy</button></div>
+  <ul class="steps">
+    <li><input type="checkbox"><div>Secret set.</div></li>
+    <li><input type="checkbox"><div>Firestore rules + indexes deployed.</div></li>
+    <li><input type="checkbox"><div>Functions deployed. On the very first deploy, "Failed to list functions" means the APIs were only just enabled: wait a minute and deploy again. "Unknown trigger" next to <code>revenuecatWebhook</code> in the console is only a display quirk.</div></li>
+    <li><input type="checkbox"><div>Copied the <code>revenuecatWebhook</code> URL from the deploy output (<code>https://us-central1-<span class="pid">mergely-app</span>.cloudfunctions.net/revenuecatWebhook</code>).</div></li>
+    <li><input type="checkbox"><div>Artifact cleanup policy set.</div></li>
+    <li><input type="checkbox"><div>Hosting deployed. Opened <code>https://<span class="pid">mergely-app</span>.web.app/privacy</code>, <code>/terms</code>, <code>/delete-account</code> and <code>/app-ads.txt</code>; the support email and publisher id show up (no <code>{{…}}</code> left).</div></li>
+  </ul>
+  <div class="note"><strong>Changing the secret later:</strong> run <code>secrets:set</code> again, then <code>firebase deploy --only functions</code> (the function reads the version bound at deploy). Redeploy first, then update RevenueCat, or webhooks get 401 in between.</div>
+</section>
+
+<!-- 5 -->
+<section id="eas">
+  <h2>5. EAS environment variables + builds</h2>
+  <p class="sub">EAS builds (cloud and <code>--local</code>) pack the project from git, so your gitignored <code>.env</code> isn't included: they need the same values as EAS environment variables. Use visibility <strong>plaintext</strong>: every value here ends up in the APK anyway, and <strong>secret</strong> values can't be inlined into the JS bundle.</p>
+  <h3>a. CLI and login</h3>
+  <div class="cmd">yarn global add eas-cli
+eas login<button class="copy" type="button">Copy</button></div>
+  <h3>b. Link the project</h3>
+  <div class="cmd">cd ~/Desktop/Mergely
+eas init<button class="copy" type="button">Copy</button></div>
+  <div class="note"><code>app.config.ts</code> is dynamic, so EAS can't write to it. Copy the <strong>projectId</strong> it prints into <code>EAS_PROJECT_ID</code> and your Expo account name into <code>EXPO_OWNER</code>, in <code>.env</code> (or the <a href="#env">builder</a>). <code>app.config.ts</code> picks both up from there.</div>
+  <h3>c. Push variables</h3>
+  <p>Before pushing to <strong>production</strong>, make sure <code>EXPO_PUBLIC_ADS_USE_TEST_IDS=false</code> and the AdMob fields hold your real IDs. (The preview profile overrides both with test values in <code>eas.json</code>.)</p>
+  <p>One variable per name, shared by all three environments, plain text (don't use <code>eas env:push</code>: it makes a separate copy per environment and hides every name without <code>EXPO_PUBLIC_</code> as sensitive). Skips empty lines, replaces existing ones:</p>
+  <div class="cmd">grep -E '^[A-Z0-9_]+=.+' .env | while IFS= read -r line; do
+  eas env:create --name "${line%%=*}" --value "${line#*=}" \
+    --environment production --environment preview --environment development \
+    --visibility plaintext --force --non-interactive
+done<button class="copy" type="button">Copy</button></div>
+  <p>Single value (add or change, all environments):</p>
+  <div class="cmd">eas env:create --name EXPO_PUBLIC_REVENUECAT_ANDROID_KEY --value goog_xxx --environment production --environment preview --environment development --visibility plaintext --force --non-interactive<button class="copy" type="button">Copy</button></div>
+  <h3>d. Verify</h3>
+  <div class="cmd">eas env:list --environment production<button class="copy" type="button">Copy</button></div>
+  <p>Or expo.dev → your project → <strong>Environment variables</strong>.</p>
+  <h3>e. Build</h3>
+  <p>The scripts build on your Mac (<code>eas build --local</code>, working folder <code>~/.eas-build-local</code>). Drop <code>--local</code> to build in the cloud instead.</p>
+  <div class="cmd"><span class="c"># release-type APK for testers (R8 on, forced test ads) → dist/mergely-preview.apk</span>
+yarn preview
+
+<span class="c"># Play AAB → dist/mergely.aab (first one: upload by hand in step 6)</span>
+yarn build
+<span class="c"># later releases: build + upload to the internal track in one go</span>
+yarn release<button class="copy" type="button">Copy</button></div>
+  <div class="note">Debug and preview builds are signed with different keys: switching between them on a phone means uninstalling first, which wipes local game data.</div>
+  <ul class="steps">
+    <li><input type="checkbox"><div><code>eas init</code> done, <code>EAS_PROJECT_ID</code> and <code>EXPO_OWNER</code> in <code>.env</code>.</div></li>
+    <li><input type="checkbox"><div>Variables created once each, plain text, for production, preview and development.</div></li>
+    <li><input type="checkbox"><div>Preview APK built and installed.</div></li>
+    <li><input type="checkbox"><div>Production AAB built (<code>yarn build</code> → <code>dist/mergely.aab</code>); it gets uploaded in <a href="#play">step 6</a>.</div></li>
+  </ul>
+</section>
+
+<!-- 6 -->
+<section id="play">
+  <h2>6. Google Play Console</h2>
+  <p class="sub">Products must exist in Play before RevenueCat can import them. Play only lets you create products after an app bundle is uploaded to a testing track, which is why the first AAB is built in <a href="#eas">step 5</a>. The privacy, terms and delete-account pages are already live from <a href="#functions">step 4</a>.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><a href="https://play.google.com/console" target="_blank" rel="noopener">Play Console</a> → <strong>Create app</strong>: name "Mergely: Fruit Merge Puzzle", Game, Free, accept declarations. Package <code>com.mergely.fruit.app</code> is permanent once published.</div></li>
+    <li><input type="checkbox"><div>Internal testing → Create release → upload <code>dist/mergely.aab</code> from <a href="#eas">step 5</a> <strong>by hand</strong> (Google requires the very first upload to go through the Console; <code>yarn submit</code> / <code>yarn release</code> work from the second one on). Accept <strong>Play App Signing</strong>.</div></li>
+    <li><input type="checkbox"><div>Monetize → Products → <strong>One-time products</strong>: create and <strong>activate</strong> each one, each with purchase option id <code>buy</code>:
+      <div class="tbl"><table>
+        <tr><th>Product id</th><th>Contents</th><th>Suggested price</th></tr>
+        <tr><td><code>coins_500</code></td><td>500 coins</td><td>US$0.99</td></tr>
+        <tr><td><code>coins_1500</code></td><td>1500 coins</td><td>US$2.99</td></tr>
+        <tr><td><code>coins_4000</code></td><td>4000 coins</td><td>US$6.99</td></tr>
+        <tr><td><code>remove_ads</code></td><td>Removes interstitial ads</td><td>US$3.99</td></tr>
+        <tr><td><code>starter_pack</code></td><td>1500 coins, 5 hammers, 5 shakes, 5 rerolls, Aurora theme</td><td>US$1.99</td></tr>
+      </table></div></div></li>
+    <li><input type="checkbox"><div>Monetize → Products → <strong>Subscriptions</strong>: create both, each with one <strong>auto-renewing</strong> base plan, and activate the base plans:
+      <div class="tbl"><table>
+        <tr><th>Subscription id</th><th>Base plan id</th><th>Period</th><th>Suggested price</th></tr>
+        <tr><td><code>vip_weekly</code></td><td><code>weekly</code></td><td>1 week</td><td>US$2.99</td></tr>
+        <tr><td><code>vip_monthly</code></td><td><code>monthly</code></td><td>1 month</td><td>US$7.99</td></tr>
+      </table></div></div></li>
+    <li><input type="checkbox"><div>Setup → <strong>License testing</strong>: add your Google account and testers' accounts (test purchases are free). Add the same accounts to the Internal testing track's testers list.</div></li>
+    <li><input type="checkbox"><div>Test and release → App integrity → <strong>App signing</strong>: copy the <strong>App signing key certificate SHA-1</strong> (needed in <a href="#sha">step 9</a>).</div></li>
+    <li><input type="checkbox"><div>Store settings: <strong>Website</strong> <code>https://<span class="pid">mergely-app</span>.web.app</code> exactly (it serves <code>app-ads.txt</code>), <strong>privacy policy</strong> <code>https://<span class="pid">mergely-app</span>.web.app/privacy</code>, <strong>account deletion URL</strong> <code>https://<span class="pid">mergely-app</span>.web.app/delete-account</code>.</div></li>
+    <li><input type="checkbox"><div>Listings (<code>store-listing/*.md</code>, 14 languages), graphics (<code>yarn gen:assets</code> → <code>assets/store/</code>), Data safety, content rating, ads declaration, target audience 13+: follow <code>docs/STORE_CHECKLIST.md</code>.</div></li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section id="revenuecat">
+  <h2>7. RevenueCat</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><a href="https://app.revenuecat.com" target="_blank" rel="noopener">app.revenuecat.com</a> → create a project → add a <strong>Google Play</strong> app with package <code>com.mergely.fruit.app</code>.</div></li>
+    <li><input type="checkbox"><div><strong>Service account</strong>: in Google Cloud (the Firebase project is fine) → IAM → Service accounts → Create → create a JSON key. Enable the <em>Google Play Android Developer API</em> and <em>Google Play Developer Reporting API</em>. Give it the <strong>Pub/Sub Admin</strong> role (Pub/Sub Editor isn't enough for real-time notifications). In Play Console → Users and permissions → invite the service account email with <em>View app information</em>, <em>View financial data</em>, <em>Manage orders and subscriptions</em>. Upload the JSON in RevenueCat → app settings → Service account credentials. <em>Can take up to 36 h to become valid.</em></div></li>
+    <li><input type="checkbox"><div><strong>Real-time developer notifications</strong> (recommended): copy the Pub/Sub topic from RevenueCat app settings into Play Console → Monetization setup.</div></li>
+    <li><input type="checkbox"><div><strong>Products</strong> → import all seven, and set the type of each one-time product <em>in RevenueCat</em>:
+      <code>coins_500</code>, <code>coins_1500</code>, <code>coins_4000</code> → <strong>Consumable</strong>;
+      <code>remove_ads</code> → <strong>Non-consumable</strong>;
+      <code>starter_pack</code> → <strong>Non-consumable</strong>;
+      subscriptions import as <code>vip_weekly:weekly</code> and <code>vip_monthly:monthly</code> (the app drops everything after <code>:</code>).</div></li>
+    <li><input type="checkbox"><div><strong>Entitlements</strong>: <code>no_ads</code> → attach <code>remove_ads</code>. <code>vip</code> → attach both VIP subscriptions. Coins and Starter Pack get none.</div></li>
+    <li><input type="checkbox"><div><strong>Offerings</strong>: create <code>default</code>, mark it <strong>Current</strong>, add one package per product (package ids don't matter; the app matches by product id).</div></li>
+    <li><input type="checkbox"><div>Project → <strong>API keys</strong> → copy the Google Play <strong>public SDK key</strong> (<code>goog_…</code>) → <code>EXPO_PUBLIC_REVENUECAT_ANDROID_KEY</code> in <code>.env</code> (or the <a href="#env">builder</a>).</div></li>
+    <li><input type="checkbox"><div>Send the key to EAS and build again, so the next build has purchases:
+      <div class="cmd">eas env:create --name EXPO_PUBLIC_REVENUECAT_ANDROID_KEY --value goog_xxx --environment production --environment preview --environment development --visibility plaintext --force --non-interactive
+yarn preview<button class="copy" type="button">Copy</button></div></div></li>
+  </ul>
+  <div class="tip">The webhook is set up in <a href="#webhook">step 8</a>, after the function is deployed.</div>
+</section>
+
+<!-- 8 -->
+<section id="webhook">
+  <h2>8. RevenueCat webhook</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div>RevenueCat → Project → Integrations → <strong>Webhooks</strong> → Add new webhook.</div></li>
+    <li><input type="checkbox"><div><strong>Webhook URL</strong>: the <code>revenuecatWebhook</code> URL from <a href="#functions">step 4</a>.</div></li>
+    <li><input type="checkbox"><div><strong>Authorization header value</strong>: <code>Bearer &lt;your-hex&gt;</code>, e.g. <code>Bearer 3f8c…e1</code> (the same hex you stored as the secret).</div></li>
+    <li><input type="checkbox"><div>Environment: <strong>Production and Sandbox</strong>. Events: all. App: the Play app.</div></li>
+    <li><input type="checkbox"><div><strong>Send test event</strong> → expect 200. A 401 means the header doesn't match the secret (check you didn't store <code>Bearer …</code> as the secret); 500 means the secret wasn't set before deploy.</div></li>
+  </ul>
+</section>
+
+<!-- 9 -->
+<section id="sha">
+  <h2>9. SHA-1 fingerprints (Google sign-in)</h2>
+  <p class="sub">Without the right SHA-1 on the Firebase <em>Android</em> app, Google sign-in fails with <code>DEVELOPER_ERROR</code> (code 10). Add all three under Project settings → Your apps → Android app → <strong>Add fingerprint</strong>.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><strong>Debug keystore</strong> (local <code>yarn android</code>):
+      <div class="cmd">keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep SHA1<button class="copy" type="button">Copy</button></div></div></li>
+    <li><input type="checkbox"><div><strong>EAS upload key</strong> (preview/production builds):
+      <div class="cmd">eas credentials -p android   <span class="c"># choose the profile → shows the keystore SHA-1</span><button class="copy" type="button">Copy</button></div></div></li>
+    <li><input type="checkbox"><div><strong>Play App Signing key</strong> (installs from the Play Store): Play Console → Test and release → App integrity → App signing → "App signing key certificate" SHA-1. Without it, copies installed from Play can't sign in.</div></li>
+  </ul>
+  <div class="tip">You don't need to rebuild after adding fingerprints. They're checked server-side by Google; give it a few minutes.</div>
+</section>
+
+<!-- 10 -->
+<section id="final">
+  <h2>10. Final checks</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div>Automated checks green: <code>yarn typecheck</code>, <code>yarn lint</code>, <code>yarn test</code>, <code>cd functions &amp;&amp; yarn test</code>, and <code>yarn rules:test</code> (needs JDK 21+ as <code>JAVA_HOME</code>).</div></li>
+    <li><input type="checkbox"><div>Sign in with Google on the preview build; progress syncs to a second device.</div></li>
+    <li><input type="checkbox"><div>Daily challenge score shows on the leaderboard (first name + last initial, country flag).</div></li>
+    <li><input type="checkbox"><div>License-tester purchase of <code>coins_500</code> while signed in → coins arrive once (via webhook grant), a doc appears under <code>users/&lt;uid&gt;/grants</code>.</div></li>
+    <li><input type="checkbox"><div>Guest purchase → coins arrive on the device. Restore brings back <code>remove_ads</code> / <code>starter_pack</code>.</div></li>
+    <li><input type="checkbox"><div>Refund a test purchase in Play Console → coins drop (floored at 0).</div></li>
+    <li><input type="checkbox"><div>Delete account in Settings → Account and on <code>/delete-account</code> → Firestore user doc, leaderboard entries and Auth user gone.</div></li>
+    <li><input type="checkbox"><div>EU consent form shows on a release build (from the 5th game on), rewarded and interstitial test ads load.</div></li>
+    <li><input type="checkbox"><div><code>https://<span class="pid">mergely-app</span>.web.app/app-ads.txt</code> live and the Play listing's Website matches it exactly.</div></li>
+    <li><input type="checkbox"><div>Walk through <code>docs/MANUAL_TEST_CHECKLIST.md</code> on a real phone (ideally Xiaomi/MIUI).</div></li>
+  </ul>
+  <div class="note">Never commit <code>.env</code>, service-account JSON keys, keystores or the webhook secret.</div>
+</section>
+</div>
+
+<script>
+(function () {
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  // Theme toggle
+  var root = document.documentElement;
+  var saved = store.get('mergely-setup-theme');
+  if (saved) root.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') === 'dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    store.set('mergely-setup-theme', next);
+  });
+
+  // Copy buttons
+  function copyText(text, btn) {
+    var done = function () { if (btn) { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1200); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+    } else { fallback(text); done(); }
+  }
+  function fallback(text) {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
+  }
+  document.querySelectorAll('.cmd').forEach(function (box) {
+    var btn = box.querySelector('button.copy');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var clone = box.cloneNode(true);
+      clone.querySelector('button.copy').remove();
+      clone.querySelectorAll('.c').forEach(function (c) { c.remove(); });
+      var text = clone.textContent.split('\n').map(function (l) { return l.replace(/\s+$/, ''); })
+        .filter(function (l) { return l.trim().length; }).join('\n');
+      copyText(text, btn);
+    });
+  });
+
+  // Checklist persistence + progress
+  var boxes = document.querySelectorAll('ul.steps input[type=checkbox]');
+  var state = {};
+  try { state = JSON.parse(store.get('mergely-setup-checks') || '{}') || {}; } catch (e) { state = {}; }
+  function update() {
+    var n = 0;
+    boxes.forEach(function (b) { if (b.checked) n++; b.closest('li').classList.toggle('done', b.checked); });
+    document.getElementById('bar').style.width = (boxes.length ? (n / boxes.length * 100) : 0) + '%';
+    document.getElementById('barLabel').textContent = n + ' of ' + boxes.length + ' steps done';
+  }
+  boxes.forEach(function (b, i) {
+    b.checked = !!state[i];
+    b.addEventListener('change', function () { state[i] = b.checked; store.set('mergely-setup-checks', JSON.stringify(state)); update(); });
+  });
+  update();
+
+  // Project id: fills every .pid on the page and the .env defaults
+  var DEFAULT_PID = 'mergely-app';
+  var pidInput = document.getElementById('pidInput');
+  var pid = store.get('mergely-setup-pid') || DEFAULT_PID;
+  pidInput.value = pid;
+  function paintPid() {
+    document.querySelectorAll('.pid').forEach(function (el) { el.textContent = pid || '<project>'; });
+  }
+  paintPid();
+
+  // .env builder: [name, default(pid), hint, pattern]
+  var FIELDS = [
+    ['ANDROID_PACKAGE', function () { return 'com.mergely.fruit.app'; }, 'Keep as is. Can never change once on Play.', /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/],
+    ['EXPO_OWNER', function () { return ''; }, 'Your Expo account or organization name (after eas init)', /^[a-z0-9_-]+$/i],
+    ['EAS_PROJECT_ID', function () { return ''; }, 'projectId printed by eas init (a UUID)', /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i],
+    ['EXPO_PUBLIC_FIREBASE_API_KEY', function () { return ''; }, 'Firebase web app config → apiKey (AIza…)', /^AIza/],
+    ['EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN', function (p) { return p ? p + '.firebaseapp.com' : ''; }, 'authDomain', /\./],
+    ['EXPO_PUBLIC_FIREBASE_PROJECT_ID', function (p) { return p; }, 'projectId', /^[a-z0-9-]+$/],
+    ['EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET', function () { return ''; }, 'storageBucket', /\./],
+    ['EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID', function () { return ''; }, 'messagingSenderId (digits)', /^\d+$/],
+    ['EXPO_PUBLIC_FIREBASE_APP_ID', function () { return ''; }, 'appId (1:…:web:…)', /^1:\d+:web:/],
+    ['EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID', function () { return ''; }, 'Auth → Google → Web SDK configuration → Web client ID', /\.apps\.googleusercontent\.com$/],
+    ['EXPO_PUBLIC_REVENUECAT_ANDROID_KEY', function () { return ''; }, 'RevenueCat → API keys → Google public SDK key (goog_…)', /^goog_/],
+    ['EXPO_PUBLIC_ADMOB_ANDROID_APP_ID', function () { return 'ca-app-pub-3940256099942544~3347511713'; }, 'AdMob App ID, with ~ (default is Google\'s sample ID)', /^ca-app-pub-\d+~\d+$/],
+    ['EXPO_PUBLIC_ADMOB_REWARDED_ANDROID', function () { return ''; }, 'AdMob rewarded ad unit, with /', /^ca-app-pub-\d+\/\d+$/],
+    ['EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID', function () { return ''; }, 'AdMob interstitial ad unit, with /', /^ca-app-pub-\d+\/\d+$/],
+    ['EXPO_PUBLIC_ADS_USE_TEST_IDS', function () { return 'false'; }, 'false for production (preview builds force true in eas.json)', /^(true|false)$/],
+    ['EXPO_PUBLIC_PRIVACY_URL', function (p) { return p ? 'https://' + p + '.web.app/privacy' : ''; }, 'Privacy page on Firebase Hosting', /^https:\/\/(?!.*example\.)/],
+    ['EXPO_PUBLIC_TERMS_URL', function (p) { return p ? 'https://' + p + '.web.app/terms' : ''; }, 'Terms page on Firebase Hosting', /^https:\/\/(?!.*example\.)/],
+    ['EXPO_PUBLIC_SUPPORT_EMAIL', function () { return ''; }, 'Support email: shown in the app and on the Hosting pages', /^[^\s@]+@(?!example\.)[^\s@]+\.[^\s@]+$/],
+    ['ADMOB_PUBLISHER_ID', function () { return ''; }, 'AdMob publisher id (pub-…), written into app-ads.txt', /^pub-\d{10,}$/]
+  ];
+  var grid = document.getElementById('envGrid');
+  var vals = {};
+  try { vals = JSON.parse(store.get('mergely-setup-env') || '{}') || {}; } catch (e) { vals = {}; }
+  var inputs = {};
+  FIELDS.forEach(function (f) {
+    var row = document.createElement('div'); row.className = 'envrow';
+    var id = 'env_' + f[0];
+    row.innerHTML = '<label for="' + id + '"></label><input id="' + id + '" spellcheck="false" autocomplete="off"><small></small>';
+    row.querySelector('label').textContent = f[0];
+    row.querySelector('small').textContent = f[2];
+    var inp = row.querySelector('input');
+    inp.value = vals[f[0]] != null ? vals[f[0]] : f[1](pid);
+    inp.addEventListener('input', render);
+    inputs[f[0]] = inp;
+    grid.appendChild(row);
+  });
+  function buildText() {
+    var lines = [];
+    FIELDS.forEach(function (f) {
+      if (f[0] === 'EXPO_PUBLIC_FIREBASE_API_KEY') lines.push('# Firebase JS SDK config');
+      if (f[0] === 'EXPO_PUBLIC_REVENUECAT_ANDROID_KEY') lines.push('# Purchases and ads');
+      if (f[0] === 'EXPO_PUBLIC_PRIVACY_URL') lines.push('# Hosting pages');
+      lines.push(f[0] + '=' + inputs[f[0]].value.trim());
+    });
+    return lines.join('\n') + '\n';
+  }
+  function render() {
+    var save = {};
+    FIELDS.forEach(function (f) {
+      var v = inputs[f[0]].value.trim();
+      save[f[0]] = inputs[f[0]].value;
+      inputs[f[0]].classList.toggle('bad', v.length > 0 && !f[3].test(v));
+    });
+    store.set('mergely-setup-env', JSON.stringify(save));
+    document.getElementById('envOut').textContent = buildText();
+  }
+  render();
+
+  pidInput.addEventListener('input', function () {
+    var next = pidInput.value.trim();
+    // Fields still holding the old project's default follow the new id.
+    FIELDS.forEach(function (f) {
+      if (inputs[f[0]].value === f[1](pid)) inputs[f[0]].value = f[1](next);
+    });
+    pid = next;
+    store.set('mergely-setup-pid', pid);
+    pidInput.classList.toggle('bad', pid.length > 0 && !/^[a-z0-9-]+$/.test(pid));
+    paintPid();
+    render();
+  });
+
+  document.getElementById('copyEnv').addEventListener('click', function (e) { copyText(buildText(), e.currentTarget); });
+  document.getElementById('dlEnv').addEventListener('click', function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buildText()], { type: 'text/plain' }));
+    a.download = '.env'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.getElementById('clearEnv').addEventListener('click', function () {
+    if (!confirm('Clear all .env fields?')) return;
+    store.del('mergely-setup-env');
+    FIELDS.forEach(function (f) { inputs[f[0]].value = f[1](pid); });
+    render();
+  });
+
+  // Secret generator
+  document.getElementById('genSecret').addEventListener('click', function () {
+    var bytes = new Uint8Array(32); crypto.getRandomValues(bytes);
+    var hex = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    document.getElementById('secretVal').textContent = hex;
+    document.getElementById('secretHdr').textContent = 'Bearer ' + hex;
+    document.getElementById('secretOut').hidden = false;
+  });
+})();
+</script>
+</body>
+</html>

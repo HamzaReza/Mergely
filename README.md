@@ -92,6 +92,7 @@ Phase 0 decision (provisional, see `docs/DECISIONS.md` #23): the simulation step
 
 | File | Contents |
 |---|---|
+| `docs/mergely-setup-guide.html` | Interactive setup guide (open in a browser): Firebase, AdMob, Play, RevenueCat, `.env` builder, Functions + Hosting deploy, EAS, SHA-1s, with saved checkboxes |
 | `docs/DECISIONS.md` | Every decision and deviation from the spec (the log wins over the spec) |
 | `docs/FIREBASE_SETUP.md` | Firebase project, SHA-1s, Google sign-in, secrets, deploy order |
 | `docs/STORE_CHECKLIST.md` | Play Console, RevenueCat and AdMob setup |
