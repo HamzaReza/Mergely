@@ -13,7 +13,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "sim": "tsx scripts/simulate-cli.ts"
+    "sim": "tsx scripts/simulate-cli.ts",
+    "sim:golden": "tsx scripts/make-golden.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
