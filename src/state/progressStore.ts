@@ -35,6 +35,8 @@ export interface ProgressState {
   installDate: string;
   lastOpenAt: number;
   lastSeenAt: number;
+  /** When the last game ended (reminder planning). */
+  lastGameAt: number;
   sessionCount: number;
   gamesPlayed: number;
   bestScore: number;
@@ -95,6 +97,7 @@ export function defaultProgress(now: number = Date.now()): ProgressState {
     installDate: localDateKey(new Date(now)),
     lastOpenAt: now,
     lastSeenAt: now,
+    lastGameAt: 0,
     sessionCount: 0,
     gamesPlayed: 0,
     bestScore: 0,
@@ -168,6 +171,14 @@ export function discoverTier(discovered: boolean[], tier: number): boolean[] | n
   next[tier] = true;
   return next;
 }
+
+/** Analytics callbacks (set by the analytics service; the store stays free of services). */
+export const progressEvents: {
+  onThemeUnlocked?: (id: string) => void;
+  onMissionClaimed?: (id: string) => void;
+  onDailyStarted?: (streak: number) => void;
+  onNewTier?: (tier: number) => void;
+} = {};
 
 export interface GameOverInput {
   score: number;
@@ -251,7 +262,7 @@ export const useProgress = create<ProgressState & ProgressActions>()(
         const s = get();
         const { patch, newRecord } = applyGameResult(s, r);
         const coins = coinsForGame(r.score, newRecord, s.entitlements.vip);
-        set({ ...patch, coins: s.coins + coins });
+        set({ ...patch, coins: s.coins + coins, lastGameAt: Date.now() });
         return { newRecord, coins };
       },
       markDiscovered: (tier) => {
@@ -271,6 +282,7 @@ export const useProgress = create<ProgressState & ProgressActions>()(
           coins: s.coins + coins,
           ownedThemes,
         });
+        progressEvents.onNewTier?.(tier);
         return { coins, completed };
       },
       completeTutorial: () => set({ tutorialDone: true }),
@@ -313,6 +325,7 @@ export const useProgress = create<ProgressState & ProgressActions>()(
           ownedThemes: [...s.ownedThemes, id],
           activeTheme: id,
         });
+        progressEvents.onThemeUnlocked?.(id);
         return 'ok';
       },
       setActiveTheme: (id) => {
@@ -323,7 +336,9 @@ export const useProgress = create<ProgressState & ProgressActions>()(
       startDailyAttempt: (today) => {
         const s = get();
         if (s.dailyAttemptDate === today) return false;
-        set({ dailyAttemptDate: today, ...(recordDailyPlayed(s, today) ?? {}) });
+        const streak = recordDailyPlayed(s, today);
+        set({ dailyAttemptDate: today, ...(streak ?? {}) });
+        progressEvents.onDailyStarted?.(streak?.streak ?? s.streak);
         return true;
       },
       finishDaily: (today, score, tier, verified) => {
@@ -355,6 +370,7 @@ export const useProgress = create<ProgressState & ProgressActions>()(
         const res = claimMissionRule(missionsFor(get().missions, today), id);
         if (!res) return 0;
         set((s) => ({ missions: res.missions, coins: s.coins + res.coins }));
+        progressEvents.onMissionClaimed?.(id);
         return res.coins;
       },
       claimChest: (today) => {

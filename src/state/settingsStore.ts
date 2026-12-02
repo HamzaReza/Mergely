@@ -10,6 +10,8 @@ export type QualitySetting = 'auto' | 'high' | 'low';
 export interface SettingsState {
   sound: boolean;
   vibration: boolean;
+  /** In-game reminders toggle (the system permission is separate). */
+  notifications: boolean;
   colorBlind: boolean;
   reducedMotion: ReducedMotionSetting;
   quality: QualitySetting;
@@ -21,6 +23,7 @@ export interface SettingsState {
 export const DEFAULT_SETTINGS: SettingsState = {
   sound: true,
   vibration: true,
+  notifications: true,
   colorBlind: false,
   reducedMotion: 'system',
   quality: 'auto',
@@ -32,11 +35,20 @@ interface SettingsActions {
   set: <K extends keyof SettingsState>(key: K, value: SettingsState[K]) => void;
 }
 
+let settingListener: ((key: string, value: string) => void) | null = null;
+/** Analytics hook for setting changes (set by the analytics service). */
+export function onSettingChanged(l: (key: string, value: string) => void): void {
+  settingListener = l;
+}
+
 export const useSettings = create<SettingsState & SettingsActions>()(
   persist(
     (set) => ({
       ...DEFAULT_SETTINGS,
-      set: (key, value) => set({ [key]: value } as Partial<SettingsState>),
+      set: (key, value) => {
+        set({ [key]: value } as Partial<SettingsState>);
+        settingListener?.(String(key), String(value));
+      },
     }),
     {
       name: 'mergely.settings',

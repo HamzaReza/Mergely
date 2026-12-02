@@ -25,6 +25,7 @@ import { useGameStore, type PendingDaily } from '@/state/gameStore';
 import { useProgress } from '@/state/progressStore';
 import { logger } from '@/utils/logger';
 
+import { track } from './analytics';
 import { onAuthChange } from './auth';
 import { firebase } from './firebase';
 
@@ -94,6 +95,7 @@ export async function submitPending(): Promise<SubmitResult> {
       region,
     });
     useGameStore.getState().setPendingDaily(null);
+    track('leaderboard_submit', { result: res.data.verified ? 'verified' : 'rejected' });
     if (res.data.verified) {
       useProgress.getState().finishDaily(pending.localDate, pending.score, pending.tier, true);
       return 'verified';

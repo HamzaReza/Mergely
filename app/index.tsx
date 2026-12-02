@@ -10,6 +10,7 @@ import { isResumable } from '@/game/controller';
 import { currentStreak, giftAvailable } from '@/game/economy';
 import { claimableCount, missionsFor } from '@/game/missions';
 import { GiftSheet } from '@/game/GiftSheet';
+import { NotificationPrompt } from '@/game/NotificationPrompt';
 import { useGameStore } from '@/state/gameStore';
 import { useProgress } from '@/state/progressStore';
 import { Button } from '@/ui/Button';
@@ -156,7 +157,11 @@ export default function Home() {
           <Tile icon="cart" label={t('home.shop')} onPress={() => router.push('/shop')} />
         </View>
       </ScrollView>
-      {giftOpen ? <GiftSheet today={today} onClose={() => setGiftOpen(false)} /> : null}
+      {giftOpen ? (
+        <GiftSheet today={today} onClose={() => setGiftOpen(false)} />
+      ) : (
+        <NotificationPrompt />
+      )}
     </SafeAreaView>
   );
 }

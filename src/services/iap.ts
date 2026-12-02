@@ -16,6 +16,7 @@ import { useAuth } from '@/state/authStore';
 import { useProgress } from '@/state/progressStore';
 import { logger } from '@/utils/logger';
 
+import { track } from './analytics';
 import { onAuthChange } from './auth';
 
 type PurchasesModule = typeof import('react-native-purchases').default;
@@ -175,6 +176,7 @@ export async function purchase(productId: string): Promise<PurchaseOutcome> {
   const { mode } = useIap.getState();
   if (mode === 'unavailable') return 'unavailable';
   useIap.setState({ busy: true });
+  track('iap_started', { product: productId });
   try {
     if (mode === 'mock') {
       fulfilLocally(productId, `mock-${productId}-${Date.now()}`);
@@ -185,6 +187,7 @@ export async function purchase(productId: string): Promise<PurchaseOutcome> {
           .getState()
           .setEntitlements({ noAds: mockOwned.has('no_ads'), vip: mockOwned.has('vip') });
       }
+      track('iap_success', { product: productId });
       return 'ok';
     }
     const pkg = packages.get(productId);
@@ -193,9 +196,12 @@ export async function purchase(productId: string): Promise<PurchaseOutcome> {
     applyCustomerInfo(res.customerInfo);
     const txId = res.transaction?.transactionIdentifier;
     if (txId && !serverFulfils()) fulfilLocally(productId, txId);
+    track('iap_success', { product: productId });
     return 'ok';
   } catch (e) {
-    if ((e as { userCancelled?: boolean }).userCancelled) return 'cancelled';
+    const cancelled = Boolean((e as { userCancelled?: boolean }).userCancelled);
+    track('iap_failed', { product: productId, reason: cancelled ? 'cancelled' : 'error' });
+    if (cancelled) return 'cancelled';
     logger.warn('iap: purchase failed', e);
     return 'failed';
   } finally {

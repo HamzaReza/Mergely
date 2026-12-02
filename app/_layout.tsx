@@ -1,6 +1,6 @@
 import { applyLanguage } from '@/i18n';
 
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -81,7 +81,7 @@ export default function RootLayout() {
     const id = requestIdleCallback(() => {
       useProgress.getState().recordSessionStart();
       void initAudio();
-      startServices();
+      startServices((url) => router.push(url.includes('daily') ? '/daily' : '/'));
     });
     return () => cancelIdleCallback(id);
   }, [hydrated]);

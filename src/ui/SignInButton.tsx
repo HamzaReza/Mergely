@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { track } from '@/services/analytics';
 import { signInWithGoogle } from '@/services/auth';
 import { useAuth } from '@/state/authStore';
 
@@ -25,6 +26,7 @@ export function SignInButton({ variant = 'primary' }: { variant?: 'primary' | 's
       disabled={busy}
       onPress={async () => {
         const res = await signInWithGoogle();
+        track('sign_in', { result: res });
         showToast(t(MESSAGES[res]));
       }}
     />

@@ -17,6 +17,7 @@ import { httpsCallable } from 'firebase/functions';
 import { useAuth, type AuthUser } from '@/state/authStore';
 import { logger } from '@/utils/logger';
 
+import { track } from './analytics';
 import { FIREBASE_ENABLED, firebase } from './firebase';
 
 export type AuthListener = (user: AuthUser | null, previous: AuthUser | null) => void;
@@ -88,6 +89,7 @@ export async function signInWithGoogle(): Promise<SignInResult> {
 export async function signOut(): Promise<void> {
   const fb = firebase();
   if (!fb) return;
+  track('sign_out', {});
   try {
     await GoogleSignin.signOut();
   } catch (e) {

@@ -24,6 +24,7 @@ import { useProgress } from '@/state/progressStore';
 import { localDateKey } from '@/utils/date';
 import { logger } from '@/utils/logger';
 
+import { track } from './analytics';
 import { holdAudio, releaseAudio } from './audio';
 
 type AdsModule = typeof import('react-native-google-mobile-ads');
@@ -99,6 +100,7 @@ function loadRewarded(): void {
     useAds.setState({ rewardedReady: true });
   });
   rewarded.addAdEventListener(Ads.AdEventType.ERROR, () => {
+    track('ad_load_failed', { format: 'rewarded' });
     useAds.setState({ rewardedReady: false });
     setTimeout(loadRewarded, backoff.rewarded);
     backoff.rewarded = Math.min(backoff.rewarded * 2, MAX_BACKOFF_MS);
@@ -115,6 +117,7 @@ function loadInterstitial(): void {
     useAds.setState({ interstitialReady: true });
   });
   interstitial.addAdEventListener(Ads.AdEventType.ERROR, () => {
+    track('ad_load_failed', { format: 'interstitial' });
     useAds.setState({ interstitialReady: false });
     setTimeout(loadInterstitial, backoff.interstitial);
     backoff.interstitial = Math.min(backoff.interstitial * 2, MAX_BACKOFF_MS);
@@ -264,9 +267,11 @@ export async function showRewardedFor(
   onEarned: () => void,
 ): Promise<boolean> {
   if (!rewardedAvailable(p)) return false;
+  track('ad_rewarded_requested', { placement: p });
   const earned = await showRewarded();
   updateAds((a) => recordRewarded(a, Date.now()));
   if (!earned) return false;
+  track('ad_rewarded_earned', { placement: p });
   if (p === 'FREE_COINS') {
     updateAds((a) => recordFreeCoins(a, Date.now(), localDateKey()));
     useProgress.getState().addReward({ coins: ECONOMY.freeCoinsAdReward });
@@ -314,7 +319,10 @@ export function initAds(): void {
       }
       // Never block the player: continue whatever the ad does.
       void showInterstitial().then((shown) => {
-        if (shown) updateAds((a) => recordInterstitial(a, Date.now()));
+        if (shown) {
+          updateAds((a) => recordInterstitial(a, Date.now()));
+          track('ad_interstitial_shown', {});
+        }
         next();
       });
     },

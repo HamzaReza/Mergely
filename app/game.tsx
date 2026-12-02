@@ -20,7 +20,9 @@ import { Board } from '@/render/Board';
 import { BIG_MERGE_TIER } from '@/render/effects';
 import { computeLayout } from '@/render/layout';
 import { getTheme } from '@/render/themes';
+import { track } from '@/services/analytics';
 import { holdAudio, mergeSoundFor, play, releaseAudio } from '@/services/audio';
+import { setInGame } from '@/services/notifications';
 import { hapticDrop, hapticGameOver, hapticMerge, hapticWarning } from '@/services/haptics';
 import { useGameStore } from '@/state/gameStore';
 import { useProgress } from '@/state/progressStore';
@@ -133,6 +135,7 @@ export default function GameScreen() {
         }
         stats.current.merges += b.merges.length;
         stats.current.maxCombo = Math.max(stats.current.maxCombo, bestCombo);
+        if (top >= BIG_MERGE_TIER) track('merge', { tier: top });
         if (annihilated || top >= BIG_MERGE_TIER) play('bigMerge');
         else play(mergeSoundFor(top));
         if (bestCombo >= 2) play('combo', 0.8);
@@ -295,6 +298,15 @@ export default function GameScreen() {
     // Mount only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Reminder banners stay quiet while a game is on screen.
+  useEffect(() => {
+    setInGame(true);
+    return () => setInGame(false);
+  }, []);
+  useEffect(() => {
+    if (!tutorialDone) track('tutorial_step', { step: tutorial });
+  }, [tutorial, tutorialDone]);
 
   const pause = useCallback(() => {
     setPaused(true);

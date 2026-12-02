@@ -1,3 +1,6 @@
+// Tests run in a time zone with daylight saving, so local-time rules are exercised.
+process.env.TZ = 'Europe/Berlin';
+
 const aliases = {
   '^@/(.*)$': '<rootDir>/src/$1',
   '^@shared/(.*)$': '<rootDir>/shared/$1',

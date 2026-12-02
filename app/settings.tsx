@@ -43,6 +43,11 @@ export default function SettingsScreen() {
             onChange={(v) => s.set('vibration', v)}
           />
           <Toggle
+            label={t('settings.notifications')}
+            value={s.notifications}
+            onChange={(v) => s.set('notifications', v)}
+          />
+          <Toggle
             label={t('settings.colorBlind')}
             value={s.colorBlind}
             onChange={(v) => s.set('colorBlind', v)}

@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ECONOMY, type Reward } from '@/config/economy';
 import { ShopPurchases } from '@/game/ShopPurchases';
+import { track } from '@/services/analytics';
 import { play } from '@/services/audio';
 import { useProgress } from '@/state/progressStore';
 import { Button } from '@/ui/Button';
@@ -30,6 +31,7 @@ export default function ShopScreen() {
   const { t } = useTranslation();
   const [confirm, setConfirm] = useState<(typeof BUNDLES)[number] | null>(null);
   const [missing, setMissing] = useState(0);
+  useEffect(() => track('shop_opened', {}), []);
 
   const buy = (b: (typeof BUNDLES)[number]) => {
     const price = ECONOMY.bundles[b.id];
