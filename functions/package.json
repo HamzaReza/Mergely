@@ -1,0 +1,28 @@
+{
+  "name": "mergely-functions",
+  "private": true,
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "sync": "node ../scripts/sync-shared.mjs",
+    "build": "yarn sync && tsc -p tsconfig.build.json",
+    "test": "yarn sync && jest --ci",
+    "deploy": "firebase deploy --only functions"
+  },
+  "devDependencies": {
+    "@types/jest": "^29",
+    "@types/node": "^22",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.15",
+    "typescript": "~6.0.3"
+  },
+  "resolutions": {
+    "@firebase/database-compat": "2.1.7"
+  },
+  "dependencies": {
+    "firebase-admin": "^13",
+    "firebase-functions": "^7.4.0"
+  }
+}

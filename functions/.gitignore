@@ -1,0 +1,5 @@
+node_modules/
+lib/
+# Copied from ../shared by scripts/sync-shared.mjs before build/test/deploy.
+src/sim/
+src/products.ts

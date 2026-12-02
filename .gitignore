@@ -38,3 +38,6 @@ yarn-error.*
 *.tsbuildinfo
 coverage/
 .DS_Store
+
+# Built from hosting/ by scripts/build-hosting.mjs
+/public
