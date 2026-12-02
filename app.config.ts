@@ -5,8 +5,9 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 const ADMOB_SAMPLE_APP_ID = 'ca-app-pub-3940256099942544~3347511713';
 
 const ANDROID_PACKAGE = process.env.ANDROID_PACKAGE || 'com.mergely.fruit.app';
-const EXPO_OWNER = process.env.EXPO_OWNER || undefined;
-const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || undefined;
+// Defaults so eas-cli (which doesn't read .env) finds the project; not secrets.
+const EXPO_OWNER = process.env.EXPO_OWNER || 'hamzareza';
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || '04368ec3-24e0-4a3b-8a3e-ecb939bffd06';
 const ADMOB_APP_ID = process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID || ADMOB_SAMPLE_APP_ID;
 
 // R8 removes WorkManager's Room-generated WorkDatabase_Impl (loaded by
