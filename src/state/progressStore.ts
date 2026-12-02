@@ -16,6 +16,7 @@ import {
   recordDailyPlayed,
   spendCoins as spendCoinsRule,
 } from '@/game/economy';
+import { applyGrant as applyGrantRule, type GrantInput } from '@/game/fulfillment';
 import {
   applyMissionEvents,
   claimChest as claimChestRule,
@@ -207,6 +208,10 @@ interface ProgressActions {
   claimMission: (today: string, id: string) => number;
   claimChest: (today: string) => number;
   setEntitlements: (e: { noAds: boolean; vip: boolean }) => void;
+  /** Applies a purchase grant once per transaction id. */
+  applyGrant: (txId: string, grant: GrantInput) => boolean;
+  updateAds: (fn: (a: ProgressState['ads']) => ProgressState['ads']) => void;
+  setStarterPackExpiry: (at: number) => void;
   resetProgress: () => void;
 }
 
@@ -230,6 +235,9 @@ const ACTION_KEYS = [
   'claimMission',
   'claimChest',
   'setEntitlements',
+  'applyGrant',
+  'updateAds',
+  'setStarterPackExpiry',
   'resetProgress',
 ] as const;
 
@@ -363,6 +371,15 @@ export const useProgress = create<ProgressState & ProgressActions>()(
               ? 'classic'
               : s.activeTheme,
         })),
+      applyGrant: (txId, grant) => {
+        const patch = applyGrantRule(get(), txId, grant);
+        if (!patch) return false;
+        set(patch);
+        return true;
+      },
+      updateAds: (fn) => set((s) => ({ ads: fn(s.ads) })),
+      setStarterPackExpiry: (at) =>
+        set((s) => (s.starterPackExpiresAt === null ? { starterPackExpiresAt: at } : s)),
       resetProgress: () => {
         const keep = get();
         set({
@@ -371,6 +388,8 @@ export const useProgress = create<ProgressState & ProgressActions>()(
           entitlements: keep.entitlements,
           processedTransactions: keep.processedTransactions,
           starterPackPurchased: keep.starterPackPurchased,
+          starterPackExpiresAt: keep.starterPackExpiresAt,
+          ads: keep.ads,
           sync: keep.sync,
           tutorialDone: true,
         });

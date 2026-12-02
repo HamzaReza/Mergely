@@ -13,6 +13,7 @@ import { setVibrationEnabled } from '@/services/haptics';
 import { useGameStore } from '@/state/gameStore';
 import { useProgress } from '@/state/progressStore';
 import { useSettings } from '@/state/settingsStore';
+import { MockAdHost } from '@/ui/MockAdHost';
 import { ToastHost } from '@/ui/Toast';
 
 /** Hide the native splash at the latest after this long, even if layout never fires. */
@@ -94,6 +95,7 @@ export default function RootLayout() {
         >
           {hydrated ? <Stack screenOptions={{ headerShown: false, animation: 'fade' }} /> : null}
           <ToastHost />
+          <MockAdHost />
         </View>
       </SafeAreaProvider>
     </GestureHandlerRootView>

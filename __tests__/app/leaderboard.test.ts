@@ -42,27 +42,25 @@ describe('leaderboard client', () => {
   });
 
   it('with USE_SERVER_FUNCTIONS=false a scored daily stays local (no submission)', async () => {
-    useGameStore
-      .getState()
-      .setPendingDaily(
-        buildPending(
-          {
-            mode: 1,
-            seed: 7,
-            dateKey: 'd',
-            scored: true,
-            revived: false,
-            current: 0,
-            next: 1,
-            drops: 0,
-            step: 1,
-            replay: [],
-          },
-          1,
-          1,
-          'd',
-        ),
-      );
+    useGameStore.getState().setPendingDaily(
+      buildPending(
+        {
+          mode: 1,
+          seed: 7,
+          dateKey: 'd',
+          scored: true,
+          revived: false,
+          current: 0,
+          next: 1,
+          drops: 0,
+          step: 1,
+          replay: [],
+        },
+        1,
+        1,
+        'd',
+      ),
+    );
     expect(await submitPending()).toBe('local');
     expect(useGameStore.getState().pendingDaily).toBeNull();
   });
