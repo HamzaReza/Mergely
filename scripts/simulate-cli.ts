@@ -12,13 +12,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 
 import {
-  CAPACITY,
   DROP_COOLDOWN_STEPS,
   JAR_W,
   MODE_CLASSIC,
   MODE_DAILY,
   OVER_NONE,
-  RADII,
+  benchTopUp,
   createRng,
   createWorld,
   dequantizeX,
@@ -31,7 +30,6 @@ import {
   simulateReplay,
   stepOnce,
   validateReplay,
-  writeBody,
   type Replay,
   type ReplayDrop,
 } from '../shared/sim';
@@ -84,33 +82,16 @@ function perf(steps: number, bodies: number): void {
   const world = createWorld(7);
   const rng = createRng(7);
   world.graceSteps = 1 << 30; // measure physics only; never end the game
-  const topUp = () => {
-    // Refill from the top so the world stays at the target body count.
-    while (world.liveCount < bodies) {
-      let slot = -1;
-      for (let i = 0; i < CAPACITY; i++) {
-        if (world.alive[i] === 0 && world.freedThisStep[i] === 0) {
-          slot = i;
-          break;
-        }
-      }
-      if (slot < 0) return;
-      const tier = nextInt(rng, 4);
-      const r = RADII[tier];
-      const x = r + nextInt(rng, Math.floor(JAR_W - 2 * r));
-      writeBody(world, slot, tier, x, -nextInt(rng, 300), 0, 0);
-      world.liveCount += 1;
-    }
-  };
   // Warm up (JIT) and fill the jar.
   for (let s = 0; s < 600; s++) {
-    topUp();
+    benchTopUp(world, rng, bodies);
     stepOnce(world);
   }
+  const merges0 = world.mergeCount;
   const times = new Float64Array(steps);
   let liveSum = 0;
   for (let s = 0; s < steps; s++) {
-    topUp();
+    benchTopUp(world, rng, bodies);
     const t0 = performance.now();
     stepOnce(world);
     times[s] = performance.now() - t0;
@@ -121,7 +102,7 @@ function perf(steps: number, bodies: number): void {
   const p95 = sorted[Math.floor(steps * 0.95)];
   const max = sorted[steps - 1];
   console.log(
-    `PERF steps=${steps} avgBodies=${(liveSum / steps).toFixed(1)} merges=${world.mergeCount} ` +
+    `PERF steps=${steps} avgBodies=${(liveSum / steps).toFixed(1)} merges=${world.mergeCount - merges0} ` +
       `mean=${mean.toFixed(4)}ms p95=${p95.toFixed(4)}ms max=${max.toFixed(4)}ms ` +
       `worstFrame(5 steps @mean)=${(mean * 5).toFixed(3)}ms`,
   );

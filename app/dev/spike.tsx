@@ -16,12 +16,10 @@ import {
   DANGER_Y,
   JAR_H,
   JAR_W,
-  RADII,
+  benchTopUp,
   createRng,
   createWorld,
-  nextInt,
   stepWorld,
-  writeBody,
   type Rng,
   type World,
 } from '@shared/sim';
@@ -56,33 +54,6 @@ interface Stats {
   frameMs: number;
 }
 
-/** Keeps the jar at TARGET_BODIES by dropping small fruit in from the top. */
-function topUp(world: World, rng: Rng): void {
-  'worklet';
-  while (world.liveCount < TARGET_BODIES) {
-    let slot = -1;
-    for (let i = 0; i < CAPACITY; i++) {
-      if (world.alive[i] === 0 && world.freedThisStep[i] === 0) {
-        slot = i;
-        break;
-      }
-    }
-    if (slot < 0) return;
-    const tier = nextInt(rng, 4);
-    const r = RADII[tier];
-    writeBody(
-      world,
-      slot,
-      tier,
-      r + nextInt(rng, Math.floor(JAR_W - 2 * r)),
-      -nextInt(rng, 300),
-      0,
-      0,
-    );
-    world.liveCount += 1;
-  }
-}
-
 function SpikeScreen() {
   const { width, height } = useWindowDimensions();
   const scale = Math.min(width / JAR_W, (height - 200) / JAR_H);
@@ -108,7 +79,7 @@ function SpikeScreen() {
       s = { world, rng: createRng(7) };
       state.value = s;
     }
-    topUp(s.world, s.rng);
+    benchTopUp(s.world, s.rng, TARGET_BODIES);
     const frameDt = info.timeSincePreviousFrame ?? 16.667;
     const t0 = nowMs();
     const n = stepWorld(s.world, frameDt / 1000);

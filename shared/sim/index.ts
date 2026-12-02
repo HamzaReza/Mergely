@@ -1,3 +1,4 @@
+export * from './bench';
 export * from './constants';
 export * from './hash';
 export * from './replay';

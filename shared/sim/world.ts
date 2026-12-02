@@ -66,6 +66,8 @@ export interface World {
   freedThisStep: Uint8Array;
   /** Per-step merge marker (each body merges at most once per step). */
   mergedThisStep: Uint8Array;
+  /** Per-step scratch flags (island sleeping). */
+  scratch: Uint8Array;
 
   step: number;
   accumulator: number;
@@ -127,6 +129,7 @@ export function createWorld(seed: number): World {
     asleep: new Uint8Array(CAPACITY),
     freedThisStep: new Uint8Array(CAPACITY),
     mergedThisStep: new Uint8Array(CAPACITY),
+    scratch: new Uint8Array(CAPACITY),
     step: 0,
     accumulator: 0,
     nextId: 1,

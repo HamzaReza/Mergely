@@ -35,6 +35,7 @@ import {
   SMOOTH_TAKE,
   SOLVER_ITERATIONS,
   WAKE_PENETRATION,
+  WAKE_SPEED,
 } from './constants';
 import { annihilationPoints, mergePoints } from './scoring';
 import {
@@ -50,12 +51,15 @@ import {
 const MAX_SPEED_SQ = MAX_SPEED * MAX_SPEED;
 const MAX_DEPENETRATION_SQ = MAX_DEPENETRATION_SPEED * MAX_DEPENETRATION_SPEED;
 const REST_SPEED_SQ = REST_SPEED * REST_SPEED;
+const WAKE_SPEED_SQ = WAKE_SPEED * WAKE_SPEED;
 const DANGER_SPEED_SQ = DANGER_SETTLED_SPEED * DANGER_SETTLED_SPEED;
 const WALL_FRICTION_KEEP = 1 - FRICTION;
 /** Bodies within this gap count as in contact for the velocity pass. */
 const CONTACT_SLOP = 0.05;
 /** Gap within which a body or the floor still counts as support for a sleeper. */
 const SUPPORT_SLOP = 0.5;
+/** Bodies within this gap belong to the same sleeping island. */
+const ISLAND_SLOP = 0.5;
 
 /** 1. Gravity, damping, speed cap and semi-implicit Euler on awake bodies. */
 function integrate(world: World): void {
@@ -127,14 +131,14 @@ function solvePositions(world: World): void {
       const pen = rs - d;
 
       // Wake a sleeper that is hit by a moving body or pushed in too deep.
-      // "Moving" uses the neighbour's smoothed velocity (the same measure as the
-      // rest check), so a body merely resting on a sleeper doesn't wake it.
+      // "Moving" uses the neighbour's smoothed velocity above WAKE_SPEED, so a
+      // body merely resting on (or settling against) a sleeper doesn't wake it.
       if (asleep[i] === 1 || asleep[j] === 1) {
         const s = asleep[i] === 1 ? i : j;
         const o = s === i ? j : i;
         const ovx = world.svx[o];
         const ovy = world.svy[o];
-        if (pen > WAKE_PENETRATION || ovx * ovx + ovy * ovy >= REST_SPEED_SQ) {
+        if (pen > WAKE_PENETRATION || ovx * ovx + ovy * ovy >= WAKE_SPEED_SQ) {
           asleep[s] = 0;
           restTime[s] = 0;
           world.px[s] = x[s];
@@ -160,8 +164,8 @@ function solvePositions(world: World): void {
 /**
  * 3b. Velocity from the actual displacement this step, so stacks carry no
  * phantom velocity. The part added by overlap correction is capped at
- * MAX_DEPENETRATION_SPEED, so a merge that creates a bigger, overlapping body
- * pushes its neighbours aside instead of launching them.
+ * MAX_DEPENETRATION_SPEED, so a deep overlap pushes neighbours aside instead
+ * of launching them.
  */
 function deriveVelocities(world: World): void {
   'worklet';
@@ -352,26 +356,61 @@ function mergePass(world: World): void {
   }
 }
 
+/**
+ * Island sleeping: a body that has rested for REST_STEPS falls asleep only
+ * together with every awake body it touches (transitively). Putting one body
+ * of a resting group to sleep on its own makes it immovable under a neighbour
+ * that still leans on it; the neighbour then jumps and wakes it again, forever.
+ */
+function sleepIslands(world: World): void {
+  'worklet';
+  const { x, y, vx, vy, pvx, pvy, svx, svy, r, alive, asleep, restTime } = world;
+  const ready = world.scratch;
+  let any = false;
+  for (let i = 0; i < CAPACITY; i++) {
+    ready[i] = 0;
+    if (alive[i] === 1 && asleep[i] === 0 && restTime[i] >= REST_STEPS) {
+      ready[i] = 1;
+      any = true;
+    }
+  }
+  if (!any) return;
+  // A ready body touching an awake body that is not ready is not ready either.
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let i = 0; i < CAPACITY; i++) {
+      if (ready[i] === 0) continue;
+      for (let j = 0; j < CAPACITY; j++) {
+        if (j === i || alive[j] === 0 || asleep[j] === 1 || ready[j] === 1) continue;
+        const dx = x[j] - x[i];
+        const dy = y[j] - y[i];
+        const reach = r[i] + r[j] + ISLAND_SLOP;
+        if (dx * dx + dy * dy <= reach * reach) {
+          ready[i] = 0;
+          changed = true;
+          break;
+        }
+      }
+    }
+  }
+  for (let i = 0; i < CAPACITY; i++) {
+    if (ready[i] === 0) continue;
+    asleep[i] = 1;
+    vx[i] = 0;
+    vy[i] = 0;
+    pvx[i] = 0;
+    pvy[i] = 0;
+    svx[i] = 0;
+    svy[i] = 0;
+  }
+}
+
 /** 5. Sleep bookkeeping, timers and game-over detection. */
 function updateState(world: World): void {
   'worklet';
-  const {
-    y,
-    vx,
-    vy,
-    svx,
-    svy,
-    pvx,
-    pvy,
-    r,
-    alive,
-    asleep,
-    age,
-    restTime,
-    aboveLineTime,
-    dropped,
-    popTimer,
-  } = world;
+  const { y, vx, vy, svx, svy, r, alive, asleep, age, restTime, aboveLineTime, dropped, popTimer } =
+    world;
   let danger = 0;
   const grace = world.graceSteps > 0;
   for (let i = 0; i < CAPACITY; i++) {
@@ -385,20 +424,8 @@ function updateState(world: World): void {
     svy[i] = svy[i] * SMOOTH_KEEP + vy[i] * SMOOTH_TAKE;
     const sq = svx[i] * svx[i] + svy[i] * svy[i];
     if (asleep[i] === 0) {
-      if (sq < REST_SPEED_SQ) {
-        restTime[i] += 1;
-        if (restTime[i] >= REST_STEPS) {
-          asleep[i] = 1;
-          vx[i] = 0;
-          vy[i] = 0;
-          pvx[i] = 0;
-          pvy[i] = 0;
-          svx[i] = 0;
-          svy[i] = 0;
-        }
-      } else {
-        restTime[i] = 0;
-      }
+      if (sq < REST_SPEED_SQ) restTime[i] += 1;
+      else restTime[i] = 0;
     }
 
     const settled =
@@ -412,6 +439,7 @@ function updateState(world: World): void {
       aboveLineTime[i] = 0;
     }
   }
+  sleepIslands(world);
   world.dangerSteps = danger;
   if (world.graceSteps > 0) world.graceSteps -= 1;
   if (danger >= DANGER_STEPS) world.over = OVER_DANGER;
@@ -443,6 +471,8 @@ export function stepOnce(world: World): void {
   checkSupport(world);
   updateState(world);
   world.step += 1;
+  // Slots freed during this step become reusable now that it has ended.
+  for (let i = 0; i < CAPACITY; i++) freed[i] = 0;
 }
 
 /**

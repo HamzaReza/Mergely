@@ -1,22 +1,13 @@
 // sfc32 PRNG. Integer-only (bitwise ops on 32-bit ints are exact on every engine).
+//
+// All shared/sim modules: define every function before the functions that call
+// it. The worklets compiler captures a worklet's dependencies when it is
+// defined, so a call to a function declared further down is undefined at run time.
 
 export type RngState = [number, number, number, number];
 
 export interface Rng {
   s: Uint32Array;
-}
-
-export function createRng(seed: number): Rng {
-  'worklet';
-  const s = new Uint32Array(4);
-  s[0] = 0x9e3779b9;
-  s[1] = 0x243f6a88;
-  s[2] = 0xb7e15162;
-  s[3] = seed >>> 0;
-  const rng = { s };
-  // Warm up so nearby seeds diverge.
-  for (let i = 0; i < 15; i++) nextU32(rng);
-  return rng;
 }
 
 export function nextU32(rng: Rng): number {
@@ -33,6 +24,19 @@ export function nextU32(rng: Rng): number {
   const cr = ((c << 21) | (c >>> 11)) >>> 0;
   s[2] = (cr + t) >>> 0;
   return t;
+}
+
+export function createRng(seed: number): Rng {
+  'worklet';
+  const s = new Uint32Array(4);
+  s[0] = 0x9e3779b9;
+  s[1] = 0x243f6a88;
+  s[2] = 0xb7e15162;
+  s[3] = seed >>> 0;
+  const rng = { s };
+  // Warm up so nearby seeds diverge.
+  for (let i = 0; i < 15; i++) nextU32(rng);
+  return rng;
 }
 
 /** Integer in [0, n). n must be a positive integer below 2^31. */

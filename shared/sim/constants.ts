@@ -31,8 +31,11 @@ export const RESTITUTION_MIN_SPEED = 40;
 export const FRICTION = 0.12;
 export const POSITION_CORRECTION = 0.8;
 export const SOLVER_ITERATIONS = 4;
-/** Cap on the speed that overlap correction may add to a body (units/s). */
-export const MAX_DEPENETRATION_SPEED = 150;
+/**
+ * Cap on the speed that overlap correction may add to a body (units/s). Keeps a
+ * merge inside a packed pile from flinging fruit (pushes add up layer by layer).
+ */
+export const MAX_DEPENETRATION_SPEED = 45;
 export const MAX_SPEED = 1400;
 /** A safety clamp only; there is no ceiling collision. */
 export const MIN_Y = -420;
@@ -44,6 +47,12 @@ export const SMOOTH_KEEP = 0.875;
 export const SMOOTH_TAKE = 0.125;
 /** 0.4 s below REST_SPEED puts a body to sleep. */
 export const REST_STEPS = 48;
+/**
+ * A sleeper wakes when an overlapping neighbour moves faster than this
+ * (smoothed, units/s). Higher than REST_SPEED so the tiny shifts that happen
+ * when a neighbour falls asleep don't wake it again in an endless cycle.
+ */
+export const WAKE_SPEED = 10;
 /** Penetration that wakes a sleeping body regardless of the other body's speed. */
 export const WAKE_PENETRATION = 2;
 /** Extra distance around a removed body within which sleepers are woken. */
