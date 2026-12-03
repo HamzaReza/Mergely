@@ -213,6 +213,11 @@ interface ProgressActions {
   recordSessionStart: (now?: number) => void;
   /** Records a finished game; returns the record flag and coins earned. */
   recordGameOver: (r: GameOverInput) => { newRecord: boolean; coins: number };
+  /**
+   * A round left before game over (Restart from pause, New game on Home)
+   * still counts as a game played. No score, best or coins are recorded.
+   */
+  recordAbandonedGame: (daily: boolean) => void;
   /** Marks a tier discovered; returns the coins granted, or null if known. */
   markDiscovered: (tier: number) => { coins: number; completed: boolean } | null;
   completeTutorial: () => void;
@@ -246,6 +251,7 @@ interface ProgressActions {
 const ACTION_KEYS = [
   'recordSessionStart',
   'recordGameOver',
+  'recordAbandonedGame',
   'markDiscovered',
   'completeTutorial',
   'addReward',
@@ -282,6 +288,13 @@ export const useProgress = create<ProgressState & ProgressActions>()(
         set({ ...patch, coins: s.coins + coins, lastGameAt: Date.now() });
         return { newRecord, coins };
       },
+      recordAbandonedGame: (daily) =>
+        set((s) => ({
+          gamesPlayed: s.gamesPlayed + 1,
+          lastGameAt: Date.now(),
+          // Daily games never count toward interstitials (as at game over).
+          ads: daily ? s.ads : { ...s.ads, gamesSinceInterstitial: s.ads.gamesSinceInterstitial + 1 },
+        })),
       markDiscovered: (tier) => {
         const s = get();
         const next = discoverTier(s.discoveredTiers, tier);

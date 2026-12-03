@@ -29,7 +29,7 @@ interface GameProviders {
   showRewarded: (p: RewardedPlacement, onEarned: () => void) => void;
   /** True while a full-screen ad is up (AppState then reports background). */
   adShowing: () => boolean;
-  /** Runs `next` after any interstitial due on Retry/Home (never blocks). */
+  /** Runs `next` after any interstitial due on Retry/Home, from game over or the pause menu (never blocks). */
   beforeRetryOrHome: (next: () => void) => void;
 }
 

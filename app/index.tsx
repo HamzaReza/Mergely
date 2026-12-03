@@ -129,6 +129,8 @@ export default function Home() {
             size="md"
             icon="refresh"
             onPress={() => {
+              // The saved round is abandoned: it still counts as a game played.
+              useProgress.getState().recordAbandonedGame(false);
               useGameStore.getState().setSaved(null);
               router.push('/game');
             }}

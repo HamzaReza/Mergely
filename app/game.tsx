@@ -323,9 +323,19 @@ export default function GameScreen() {
     setPausedState(false);
   }, [setPaused]);
 
+  // Restart from the pause menu: the abandoned round counts as a game played
+  // once a fruit has been dropped in it, and is followed by any interstitial
+  // that is due, as Retry on the game-over screen is.
+  const restart = useCallback(() => {
+    if (stats.current.firstDrop) useProgress.getState().recordAbandonedGame(daily);
+    gameHooks.beforeRetryOrHome(startFresh);
+  }, [daily, startFresh]);
+
+  // Home from the pause menu keeps the round to continue later; an
+  // interstitial that is due shows on the way out, as from the game-over screen.
   const goHome = useCallback(() => {
     save();
-    router.replace('/');
+    gameHooks.beforeRetryOrHome(() => router.replace('/'));
   }, [router, save]);
 
   const useBooster = useCallback(
@@ -444,7 +454,7 @@ export default function GameScreen() {
       ) : null}
       <Tutorial step={tutorial} layout={layout} reducedMotion={reducedMotion} />
       {paused && over === null ? (
-        <PauseOverlay onResume={resume} onRestart={startFresh} onHome={goHome} />
+        <PauseOverlay onResume={resume} onRestart={restart} onHome={goHome} />
       ) : null}
       {over !== null ? (
         <GameOverOverlay
