@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mergely Play Console Answers</title>
+<style>
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7; --text: #18202f; --muted: #5b6577;
+  --border: #d9dee8; --accent: #c94f1c; --accent-soft: #fdebe2; --warn-bg: #fff6e0; --warn-border: #e9b949;
+  --ok: #1f9d55; --code-bg: #0f172a; --code-text: #e2e8f0; --rec: #7c3aed; --rec-soft: #efe7ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+    --border: #2a3450; --accent: #ff8a5c; --accent-soft: #3a2418; --warn-bg: #2b2412; --warn-border: #a7832c;
+    --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0; --rec: #c4a5ff; --rec-soft: #2a2145;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1320; --surface: #161d2e; --surface-2: #1e2740; --text: #e6eaf2; --muted: #9aa5ba;
+  --border: #2a3450; --accent: #ff8a5c; --accent-soft: #3a2418; --warn-bg: #2b2412; --warn-border: #a7832c;
+  --ok: #4ade80; --code-bg: #0a0f1c; --code-text: #e2e8f0; --rec: #c4a5ff; --rec-soft: #2a2145;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+header h1 { margin: 0 0 4px; font-size: 28px; }
+header p { margin: 0; color: var(--muted); }
+.progress { margin: 16px 0 8px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.progress-label { font-size: 13px; color: var(--muted); }
+nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 20px 0; }
+nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+nav.toc a { color: var(--accent); text-decoration: none; }
+@media (max-width: 640px) { nav.toc ol { columns: 1; } }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 20px 0; }
+section h2 { margin: 0 0 4px; font-size: 20px; }
+section .sub { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+h3 { font-size: 16px; margin: 22px 0 8px; }
+ul.steps { list-style: none; padding: 0; margin: 0; }
+ul.steps li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--surface-2); }
+ul.steps li:first-child { border-top: 0; }
+ul.steps li > div { flex: 1; min-width: 0; }
+ul.steps input[type=checkbox] { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--ok); flex: none; }
+ul.steps li.done > div { color: var(--muted); }
+ul.steps li.done > div > .q { text-decoration: line-through; text-decoration-color: var(--border); }
+code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+.cmd { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 12px 70px 12px 14px; margin: 8px 0; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
+.cmd .c { color: #7c8aa5; }
+button.copy { position: absolute; top: 8px; right: 8px; background: #26314d; color: #dbe4ff; border: 0; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+button.copy:hover { background: #33416a; }
+.note { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.why { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+.alt { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.alt strong { color: var(--text); font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.tbl { overflow-x: auto; }
+.btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.theme-toggle { float: right; margin-left: 8px; }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--surface-2); color: var(--muted); margin-left: 6px; vertical-align: middle; letter-spacing: .02em; }
+.tag.rec { background: var(--rec-soft); color: var(--rec); border: 1px solid var(--rec); }
+.ans { display: inline-block; font-weight: 700; padding: 0 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+.ans.yes { background: rgba(31,157,85,.14); color: var(--ok); }
+.ans.no { background: var(--surface-2); color: var(--text); }
+.fields { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 8px 0 4px; }
+.field { display: grid; grid-template-columns: 130px 1fr auto; gap: 8px; align-items: start; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px 7px 10px; }
+.field .k { font-size: 12.5px; color: var(--muted); font-weight: 600; padding-top: 2px; }
+.field .v { font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
+.field .n { grid-column: 2 / 4; font-size: 12px; color: var(--muted); }
+.field button.cp { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+.field button.cp:hover { border-color: var(--accent); }
+@media (max-width: 640px) { .field { grid-template-columns: 1fr auto; } .field .k { grid-column: 1 / 3; } .field .n { grid-column: 1 / 3; } }
+.card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+.card h4 { margin: 0 0 6px; font-size: 15px; }
+.legend { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="btn secondary theme-toggle" id="themeBtn" type="button">Toggle theme</button>
+  <h1>Mergely: Play Console answers</h1>
+  <p>Every Play Console form for <strong>Mergely: Fruit Merge Puzzle</strong> (<code>com.mergely.fruit.app</code>) in Console order, with the exact answer to pick and copy buttons for every free-text field. This is the clickable version of <code>docs/STORE_CHECKLIST.md</code>; the reasons and code references are there. Checkboxes are saved in this browser only.</p>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="progress-label" id="barLabel">0 of 0 steps done</div>
+</header>
+
+<div class="tip"><span class="tag rec">Recommended</span> marks a business choice rather than a fact from the code (target age, prices, Families and a few Data safety calls). Each one gives its reason and the alternative; everything else is what the code does at version 1.0.0. Infrastructure (Firebase, AdMob units, RevenueCat, <code>.env</code>, EAS) is in <code>docs/mergely-setup-guide.html</code>; listing texts and graphics are in <code>store-listing/</code> (<code>store-listing/README.md</code>).</div>
+
+<nav class="toc">
+  <strong>Order to follow</strong>
+  <ol>
+    <li><a href="#facts">Values to paste</a></li>
+    <li><a href="#create">Create the app and store settings</a></li>
+    <li><a href="#upload">First upload (internal testing)</a></li>
+    <li><a href="#privacy">App content: privacy policy</a></li>
+    <li><a href="#access">App content: app access</a></li>
+    <li><a href="#ads">App content: ads</a></li>
+    <li><a href="#rating">App content: content rating</a></li>
+    <li><a href="#audience">App content: target audience</a></li>
+    <li><a href="#datasafety">App content: Data safety</a></li>
+    <li><a href="#adid">App content: advertising ID</a></li>
+    <li><a href="#otherdecl">App content: government, financial, health, news, Families</a></li>
+    <li><a href="#onetime">One-time products</a></li>
+    <li><a href="#subs">Subscriptions</a></li>
+    <li><a href="#testing">License testing and monetization setup</a></li>
+    <li><a href="#tracks">Release tracks and closed test</a></li>
+    <li><a href="#listing">Store listing</a></li>
+    <li><a href="#prelaunch">Pre-launch report</a></li>
+    <li><a href="#golive">Go-live checklist</a></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<section id="facts">
+  <h2>1. Values to paste</h2>
+  <p class="sub">The same values recur in several forms. All URLs were live on 2026-12-03.</p>
+  <div class="fields">
+    <div class="field"><span class="k">App name</span><span class="v">Mergely: Fruit Merge Puzzle</span><button class="cp" type="button">Copy</button></div>
+    <div class="field"><span class="k">Package</span><span class="v">com.mergely.fruit.app</span><button class="cp" type="button">Copy</button><span class="n">Permanent once the first AAB is uploaded.</span></div>
+    <div class="field"><span class="k">Contact email</span><span class="v">rezahamza5@gmail.com</span><button class="cp" type="button">Copy</button><span class="n">The support address the live Hosting pages use.</span></div>
+    <div class="field"><span class="k">Website</span><span class="v">https://mergely-app.web.app</span><button class="cp" type="button">Copy</button><span class="n">Exactly this (no path): AdMob reads app-ads.txt from its root.</span></div>
+    <div class="field"><span class="k">Privacy policy</span><span class="v">https://mergely-app.web.app/privacy</span><button class="cp" type="button">Copy</button></div>
+    <div class="field"><span class="k">Terms</span><span class="v">https://mergely-app.web.app/terms</span><button class="cp" type="button">Copy</button></div>
+    <div class="field"><span class="k">Delete account URL</span><span class="v">https://mergely-app.web.app/delete-account</span><button class="cp" type="button">Copy</button></div>
+    <div class="field"><span class="k">app-ads.txt</span><span class="v">https://mergely-app.web.app/app-ads.txt</span><button class="cp" type="button">Copy</button><span class="n">Serves <code>google.com, pub-5557539671515869, DIRECT, f08c47fec0942fa0</code>.</span></div>
+    <div class="field"><span class="k">RC webhook</span><span class="v">https://us-central1-mergely-app.cloudfunctions.net/revenuecatWebhook</span><button class="cp" type="button">Copy</button></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="create">
+  <h2>2. Create the app and store settings</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q"><a href="https://play.google.com/console" target="_blank" rel="noopener">Play Console</a> → <strong>Create app</strong>.</span>
+      <div class="fields">
+        <div class="field"><span class="k">App name</span><span class="v">Mergely: Fruit Merge Puzzle</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Default language</span><span class="v">English (United States) – en-US</span><button class="cp" type="button">Copy</button></div>
+      </div>
+      App or game: <span class="ans">Game</span> · Free or paid: <span class="ans">Free</span> · tick both declarations (Developer Program Policies, US export laws).</div></li>
+    <li><input type="checkbox"><div><span class="q">Grow users → Store presence → <strong>Store settings</strong>.</span>
+      <div class="fields">
+        <div class="field"><span class="k">Category</span><span class="v">Puzzle</span><button class="cp" type="button">Copy</button><span class="n">App category: Game → Puzzle.</span></div>
+        <div class="field"><span class="k">Tags</span><span class="v">Puzzle, Casual, Offline, Single player</span><button class="cp" type="button">Copy</button><span class="n">Pick these four from Play's tag list (the same as Pourly).</span></div>
+        <div class="field"><span class="k">Email</span><span class="v">rezahamza5@gmail.com</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Website</span><span class="v">https://mergely-app.web.app</span><button class="cp" type="button">Copy</button></div>
+      </div>
+      Phone number: leave empty. External marketing: leave on (default).</div></li>
+    <li><input type="checkbox"><div><span class="q">The developer account has a <strong>payments profile</strong> (Setup → Payments profile). Products can't be created without it; already done if Pourly is on the same account.</span></div></li>
+  </ul>
+</section>
+
+<!-- 3 -->
+<section id="upload">
+  <h2>3. First upload (internal testing)</h2>
+  <p class="sub">Play enables products only after it has seen an AAB with the billing permission, and the very first upload must be done by hand.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Build the AAB locally (production env vars set in EAS, without <code>EXPO_PUBLIC_ADS_USE_TEST_IDS</code>).</span>
+      <div class="cmd"><button class="copy" type="button">Copy</button>yarn build</div>
+      Output: <code>dist/mergely.aab</code>.</div></li>
+    <li><input type="checkbox"><div><span class="q">Test and release → Testing → <strong>Internal testing</strong> → Create new release → accept <strong>Play App Signing</strong> (Google-managed key) → upload <code>dist/mergely.aab</code> → release name defaults to the version → Save and roll out.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">Internal testing → Testers: create an email list with the testers' Google accounts and copy the opt-in link to them.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">Test and release → App integrity → App signing: copy the <strong>app signing key</strong> SHA-1 and SHA-256 into the Firebase Android app (setup guide step 9). Google sign-in fails on Play installs without them.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">App bundle explorer → the new version → <strong>Permissions</strong>: expect exactly the list below, nothing more.</span>
+      <div class="why">INTERNET, ACCESS_NETWORK_STATE, VIBRATE, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, WAKE_LOCK, FOREGROUND_SERVICE (WorkManager), com.android.vending.BILLING, com.google.android.gms.permission.AD_ID, ACCESS_ADSERVICES_AD_ID / ATTRIBUTION / TOPICS, com.google.android.c2dm.permission.RECEIVE, BIND_GET_INSTALL_REFERRER_SERVICE, the app's DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION and launcher badge permissions. Blocked: READ/WRITE_EXTERNAL_STORAGE, SYSTEM_ALERT_WINDOW, RECORD_AUDIO. No SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM, no location, camera or contacts.</div></div></li>
+    <li><input type="checkbox"><div><span class="q">From the second build on: <code>yarn release</code> (build + <code>eas submit</code> to the internal track, needs the Play service account JSON in EAS credentials).</span>
+      <div class="cmd"><button class="copy" type="button">Copy</button>yarn release</div></div></li>
+  </ul>
+</section>
+
+<!-- 4 -->
+<section id="privacy">
+  <h2>4. App content → Privacy policy</h2>
+  <p class="sub">Policy → App content. The page lists each declaration; work down it in this order.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Privacy policy URL:</span>
+      <div class="fields"><div class="field"><span class="k">URL</span><span class="v">https://mergely-app.web.app/privacy</span><button class="cp" type="button">Copy</button></div></div></div></li>
+  </ul>
+</section>
+
+<!-- 5 -->
+<section id="access">
+  <h2>5. App content → App access</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Pick <span class="ans">All functionality in my app is available without any access restrictions</span></span>
+      <div class="why">Guests play everything, including the daily challenge. Google sign-in is optional (cloud save and leaderboard only) and uses the account picker, so there are no credentials to give reviewers.</div>
+      If Play asks for instructions anyway, paste:
+      <div class="cmd"><button class="copy" type="button">Copy</button>No login is required. Every feature, including the daily challenge, works as a guest. "Sign in with Google" (Settings → Account) is optional: it only adds cloud save and submits daily scores to the leaderboard. Purchases use Google Play's own test accounts (license testing).</div></div></li>
+  </ul>
+</section>
+
+<!-- 6 -->
+<section id="ads">
+  <h2>6. App content → Ads</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Does your app contain ads? <span class="ans yes">Yes, my app contains ads</span></span>
+      <div class="why">AdMob rewarded (revive, double coins, double daily gift, free coins) and interstitials after Classic games, from the 5th game on. No banners.</div></div></li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section id="rating">
+  <h2>7. App content → Content rating (IARC)</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Start questionnaire.</span>
+      <div class="fields"><div class="field"><span class="k">Email</span><span class="v">rezahamza5@gmail.com</span><button class="cp" type="button">Copy</button></div></div>
+      Category: <span class="ans">Game</span></div></li>
+    <li><input type="checkbox"><div><span class="q">Answer the questions:</span>
+      <div class="tbl"><table>
+        <tr><th>Question</th><th>Answer</th><th>Why</th></tr>
+        <tr><td>Violence (including cartoon or fantasy)</td><td><span class="ans no">No</span></td><td>Fruit merge; the Hammer removes a fruit with a pop. Nobody is hurt, no blood.</td></tr>
+        <tr><td>Fear / horror</td><td><span class="ans no">No</span></td><td></td></tr>
+        <tr><td>Sexuality, nudity, suggestive themes</td><td><span class="ans no">No</span></td><td></td></tr>
+        <tr><td>Language, crude humour</td><td><span class="ans no">No</span></td><td></td></tr>
+        <tr><td>Drugs, alcohol, tobacco</td><td><span class="ans no">No</span></td><td></td></tr>
+        <tr><td>Gambling or simulated gambling, random paid items</td><td><span class="ans no">No</span></td><td>No loot boxes or wheels; every pack has fixed contents.</td></tr>
+        <tr><td>Users can interact or exchange content (chat, voice, images)</td><td><span class="ans no">No</span></td><td>No chat or user content. The leaderboard shows a server-made "First L.", a flag and a score.</td></tr>
+        <tr><td>Shares the user's current physical location with others</td><td><span class="ans no">No</span></td><td>The flag comes from the language/region setting; no location permission.</td></tr>
+        <tr><td>Allows purchases of digital goods</td><td><span class="ans yes">Yes</span></td><td>Coins, Remove Ads, Starter Pack, VIP.</td></tr>
+        <tr><td>Unrestricted internet (web browser, search engine)</td><td><span class="ans no">No</span></td><td></td></tr>
+        <tr><td>Primarily a news or educational product</td><td><span class="ans no">No</span></td><td></td></tr>
+      </table></div>
+      <div class="why">Expected result: ESRB Everyone, PEGI 3, USK 0, IARC 3+, with the interactive element "In-App Purchases". Apply the rating.</div></div></li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section id="audience">
+  <h2>8. App content → Target audience and content</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Target age groups: <span class="ans">Ages 16–17</span> + <span class="ans">Ages 18 and over</span> <span class="tag rec">Recommended</span></span>
+      <div class="why">Why: ads are configured for a non-child audience (<code>tagForChildDirectedTreatment: false</code>, <code>tagForUnderAgeOfConsent: false</code>, max rating PG). 16 is the highest EEA age of digital consent, so 16+ keeps <code>tagForUnderAgeOfConsent: false</code> correct everywhere.</div>
+      <div class="alt"><strong>Alternative:</strong> also tick Ages 13–15 if you want teens in the declared audience, but only after the app sets <code>tagForUnderAgeOfConsent</code> for EEA users under 16 (a code change). Never tick a group under 13 (that brings in the Families policy).</div></div></li>
+    <li><input type="checkbox"><div><span class="q">Could the store listing unintentionally appeal to children? <span class="ans yes">Yes</span> <span class="tag rec">Recommended</span></span>
+      <div class="why">Why: the fruit have cartoon faces, which Google treats as an appeal-to-children signal ("youthful animation or young characters"). Saying so lets Play review it now instead of rejecting the listing later; the app stays "not designed for children".</div>
+      <div class="alt"><strong>Alternative:</strong> No, only if the screenshots and feature graphic show no fruit faces. Either way, keep child-directed wording out of the listing.</div></div></li>
+    <li><input type="checkbox"><div><span class="q">Restrict minor access (offered when only adult ages are selected): <span class="ans no">leave off</span></span></div></li>
+  </ul>
+</section>
+
+<!-- 9 -->
+<section id="datasafety">
+  <h2>9. App content → Data safety</h2>
+  <p class="sub">"Collected" = sent off the device. Firebase and RevenueCat act for us (collected, not shared); AdMob is Google's ad service and is declared shared, per Google's <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure" target="_blank" rel="noopener">AdMob data disclosure</a>. Re-check that page at submission time.</p>
+  <h3>Data collection and security</h3>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Does your app collect or share any of the required user data types? <span class="ans yes">Yes</span></span></div></li>
+    <li><input type="checkbox"><div><span class="q">Is all of the user data collected by your app encrypted in transit? <span class="ans yes">Yes</span></span><div class="why">HTTPS/TLS to Firebase, Cloud Functions, RevenueCat and AdMob.</div></div></li>
+    <li><input type="checkbox"><div><span class="q">Which account creation methods does your app support? <span class="ans">OAuth</span></span><div class="why">Sign in with Google via Firebase Authentication; no username or password. Accounts are optional.</div></div></li>
+    <li><input type="checkbox"><div><span class="q">Delete account URL:</span>
+      <div class="fields"><div class="field"><span class="k">URL</span><span class="v">https://mergely-app.web.app/delete-account</span><button class="cp" type="button">Copy</button><span class="n">Explains the in-app steps and offers deletion by email for people who can't open the app.</span></div></div></div></li>
+    <li><input type="checkbox"><div><span class="q">Can users request deletion of some or all data without deleting their account? <span class="ans no">No</span></span><div class="why">The only server-side deletion is the whole account (leaderboard entries, cloud save, grants, submission counters, Auth user). Guests hold no server data.</div></div></li>
+  </ul>
+
+  <h3>Data types: tick these, then fill each one</h3>
+  <p class="legend">For every type below: Collected <strong>Yes</strong>; "Is this data processed ephemerally?" <strong>No</strong>. Leave every other type unticked.</p>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q"><strong>Personal info → Name</strong> · Shared <span class="ans no">No</span> <span class="tag rec">Recommended</span> · <span class="ans">Optional</span></span>
+      <div>Purposes: <strong>App functionality</strong>, <strong>Account management</strong>.</div>
+      <div class="why">Firebase Auth keeps the Google profile name; the leaderboard stores and shows only "First L.". Not shared, because the public leaderboard is a user-initiated display the player expects after signing in ("Sign in to put your score on the leaderboard").</div>
+      <div class="alt"><strong>Alternative:</strong> Shared = Yes (purpose App functionality) for the strictest reading; it only adds "Personal info" to the listing's shared line.</div></div></li>
+    <li><input type="checkbox"><div><span class="q"><strong>Personal info → Email address</strong> · Shared <span class="ans no">No</span> · <span class="ans">Optional</span></span>
+      <div>Purposes: <strong>Account management</strong>.</div>
+      <div class="why">Firebase Auth; the cloud save also keeps the verified account email. Only when signing in.</div></div></li>
+    <li><input type="checkbox"><div><span class="q"><strong>Personal info → User IDs</strong> · Shared <span class="ans no">No</span> · <span class="ans">Required</span></span>
+      <div>Purposes: <strong>App functionality</strong>, <strong>Account management</strong>, <strong>Fraud prevention, security and compliance</strong>.</div>
+      <div class="why">Firebase uid (Auth, cloud save, leaderboard entries); RevenueCat app user id, anonymous on every install, so it is required.</div></div></li>
+    <li><input type="checkbox"><div><span class="q"><strong>Financial info → Purchase history</strong> · Shared <span class="ans no">No</span> · <span class="ans">Optional</span></span>
+      <div>Purposes: <strong>App functionality</strong>, <strong>Analytics</strong>, <strong>Fraud prevention, security and compliance</strong>.</div>
+      <div class="why">RevenueCat (Play receipts, product and order ids; RevenueCat asks apps to include Analytics) and the signed-in purchase grants in Firestore. Only when buying.</div></div></li>
+    <li><input type="checkbox"><div><span class="q"><strong>Location → Approximate location</strong> · Shared <span class="ans yes">Yes</span> · <span class="ans">Required</span></span>
+      <div>Purposes: <strong>App functionality</strong> <span class="tag rec">Recommended</span>, <strong>Analytics</strong>, <strong>Advertising or marketing</strong>, <strong>Fraud prevention, security and compliance</strong>.</div>
+      <div class="why">AdMob derives it from the IP address (shared). App functionality covers the leaderboard flag: the region code of the device's language setting, a setting rather than a location, but shown publicly as a country.</div>
+      <div class="alt"><strong>Alternative:</strong> leave App functionality off if you read the locale region as not location data; the row stays because of AdMob.</div></div></li>
+    <li><input type="checkbox"><div><span class="q"><strong>App activity → App interactions</strong> · Shared <span class="ans yes">Yes</span> · <span class="ans">Required</span></span>
+      <div>Purposes: <strong>Analytics</strong>, <strong>Advertising or marketing</strong>, <strong>Fraud prevention, security and compliance</strong>.</div>
+      <div class="why">AdMob: app launches, taps, ad views and clicks.</div></div></li>
+    <li><input type="checkbox"><div><span class="q"><strong>App activity → Other actions</strong> · Shared <span class="ans no">No</span> · <span class="ans">Optional</span></span>
+      <div>Purposes: <strong>App functionality</strong>, <strong>Fraud prevention, security and compliance</strong>.</div>
+      <div class="why">Cloud save (scores, coins, boosters, streaks, last 60 daily results, themes) and the daily scores and replays sent for verification. Replays are discarded after the check, but scores are stored, so not ephemeral. Only when signed in.</div></div></li>
+    <li><input type="checkbox"><div><span class="q"><strong>App info and performance → Crash logs</strong> · Shared <span class="ans yes">Yes</span> · <span class="ans">Required</span></span>
+      <div>Purposes: <strong>Analytics</strong>, <strong>Advertising or marketing</strong>, <strong>Fraud prevention, security and compliance</strong>.</div>
+      <div class="why">AdMob's own SDK crash logs. Mergely has no Crashlytics or other crash reporter.</div></div></li>
+    <li><input type="checkbox"><div><span class="q"><strong>App info and performance → Diagnostics</strong> · Shared <span class="ans yes">Yes</span> · <span class="ans">Required</span></span>
+      <div>Purposes: <strong>Analytics</strong>, <strong>Advertising or marketing</strong>, <strong>Fraud prevention, security and compliance</strong>.</div>
+      <div class="why">AdMob: launch time, hang rate, energy use, ad performance.</div></div></li>
+    <li><input type="checkbox"><div><span class="q"><strong>Device or other IDs</strong> · Shared <span class="ans yes">Yes</span> · <span class="ans">Required</span></span>
+      <div>Purposes: <strong>App functionality</strong>, <strong>Analytics</strong>, <strong>Advertising or marketing</strong>, <strong>Fraud prevention, security and compliance</strong>.</div>
+      <div class="why">AdMob: advertising ID and app set ID. Mergely: a random per-install id stored on a purchase grant when a signed-in install claims it (App functionality).</div></div></li>
+  </ul>
+  <div class="note"><strong>Not collected (leave unticked):</strong> precise location, contacts, photos/videos, audio, files, calendar, messages, web or search history, health and fitness, installed apps, any other personal info. No analytics vendor (the adapter drops events in release builds, DECISIONS #64), no push tokens (local reminders only; FCM is never initialised), nothing from the in-app review dialog.</div>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Preview the generated safety section and submit. It should read: shares Location, App activity, App info and performance, Device or other IDs; collects Personal info, Financial info, Location, App activity, App info and performance, Device or other IDs; encrypted in transit; you can request data deletion.</span></div></li>
+  </ul>
+</section>
+
+<!-- 10 -->
+<section id="adid">
+  <h2>10. App content → Advertising ID</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Does your app use advertising ID? <span class="ans yes">Yes</span></span>
+      <div>Purposes: <strong>Advertising or marketing</strong>, <strong>Analytics</strong>, <strong>Fraud prevention, security and compliance</strong>.</div>
+      <div class="why">AdMob; the merged manifest has <code>com.google.android.gms.permission.AD_ID</code> from play-services-ads.</div></div></li>
+  </ul>
+</section>
+
+<!-- 11 -->
+<section id="otherdecl">
+  <h2>11. App content → Government, financial, health, news, Families and others</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Government apps: <span class="ans no">No</span></span><div class="why">Not developed by or for a government.</div></div></li>
+    <li><input type="checkbox"><div><span class="q">Financial features: <span class="ans">My app doesn't provide any financial features</span></span><div class="why">Buying game items is not a financial feature.</div></div></li>
+    <li><input type="checkbox"><div><span class="q">Health apps: <span class="ans">My app does not have any health features</span></span></div></li>
+    <li><input type="checkbox"><div><span class="q">News apps: <span class="ans no">No</span></span></div></li>
+    <li><input type="checkbox"><div><span class="q">COVID-19 contact tracing and status apps (if still listed): <span class="ans no">No</span></span></div></li>
+    <li><input type="checkbox"><div><span class="q">Families: <span class="ans">Don't join; no under-13 age groups</span> <span class="tag rec">Recommended</span></span>
+      <div class="why">Why: the Families policy needs child-directed ad requests and no personalised ads, which conflicts with the current AdMob setup, and Google sign-in plus a public leaderboard name would collect children's data (COPPA).</div>
+      <div class="alt"><strong>Alternative:</strong> join only after switching <code>src/services/ads.ts</code> to child-directed, G-rated, non-personalised requests and hiding sign-in for children; not worth it for v1.</div></div></li>
+    <li><input type="checkbox"><div><span class="q">Foreground service, exact alarm, full-screen intent, photo/video, location, SMS, call log, accessibility declarations: <span class="ans">none needed</span></span><div class="why">Only the plain FOREGROUND_SERVICE permission from WorkManager (no FOREGROUND_SERVICE_* type), and none of the other permissions are in the manifest. If Play still asks, answer that the app doesn't use them.</div></div></li>
+  </ul>
+</section>
+
+<!-- 12 -->
+<section id="onetime">
+  <h2>12. One-time products</h2>
+  <p class="sub">Monetize with Play → Products → One-time products → Create. Ids must match <code>shared/products.ts</code> exactly. Limits: name ≤ 55, description ≤ 200 characters.</p>
+  <div class="tip"><span class="tag rec">Recommended</span> <strong>Prices</strong> are the ones the app's development Shop shows (<code>MOCK_PRICES</code> in <code>src/services/iap.ts</code>), so testing and screenshots match the store. Set the US price and let Play convert. The live app always shows Play's localised price. <strong>Alternative:</strong> Pourly's tiers (coins US$0.99 / 2.99 / 6.99) to price the sister apps alike; no app change needed.</div>
+  <p>For <strong>every</strong> product: one <strong>purchase option</strong> with id <code>buy</code> (type Buy, backwards compatible on), the price below, then <strong>Activate</strong> the product and the purchase option. Tax category: default (digital app sales).</p>
+  <div class="fields"><div class="field"><span class="k">Purchase option id</span><span class="v">buy</span><button class="cp" type="button">Copy</button><span class="n">Same id on every product; permanent once saved. RevenueCat may show <code>coins_500:buy</code>; the app keeps the part before ":".</span></div></div>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q"><code>coins_500</code> · Consumable in RevenueCat</span>
+      <div class="fields">
+        <div class="field"><span class="k">Product id</span><span class="v">coins_500</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Name</span><span class="v">500 Coins</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Description</span><span class="v">500 coins for boosters, revives and new themes.</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">0.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$0.99</span></div>
+      </div></div></li>
+    <li><input type="checkbox"><div><span class="q"><code>coins_1500</code> · Consumable in RevenueCat</span>
+      <div class="fields">
+        <div class="field"><span class="k">Product id</span><span class="v">coins_1500</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Name</span><span class="v">1,500 Coins</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Description</span><span class="v">1,500 coins for boosters, revives and new themes.</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">2.49</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$2.49</span></div>
+      </div></div></li>
+    <li><input type="checkbox"><div><span class="q"><code>coins_4000</code> · Consumable in RevenueCat · shown as "Best value"</span>
+      <div class="fields">
+        <div class="field"><span class="k">Product id</span><span class="v">coins_4000</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Name</span><span class="v">4,000 Coins</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Description</span><span class="v">4,000 coins for boosters, revives and new themes. The best value pack.</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">5.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$5.99</span></div>
+      </div></div></li>
+    <li><input type="checkbox"><div><span class="q"><code>remove_ads</code> · Non-consumable in RevenueCat · entitlement <code>no_ads</code></span>
+      <div class="fields">
+        <div class="field"><span class="k">Product id</span><span class="v">remove_ads</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Name</span><span class="v">Remove Ads</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Description</span><span class="v">No more ads between games, for good. Rewarded ads stay optional, so you can still watch one for a revive or bonus coins.</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">2.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$2.99</span></div>
+      </div></div></li>
+    <li><input type="checkbox"><div><span class="q"><code>starter_pack</code> · Non-consumable in RevenueCat (so Restore returns the Aurora theme)</span>
+      <div class="fields">
+        <div class="field"><span class="k">Product id</span><span class="v">starter_pack</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Name</span><span class="v">Starter Pack</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Description</span><span class="v">A one-time bundle: 1,500 coins, 5 hammers, 5 shakes, 5 rerolls and the exclusive Aurora theme. Offered for 72 hours.</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">1.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$1.99</span></div>
+      </div></div></li>
+  </ul>
+</section>
+
+<!-- 13 -->
+<section id="subs">
+  <h2>13. Subscriptions</h2>
+  <p class="sub">Monetize with Play → Products → Subscriptions → Create. Limits: name ≤ 55, up to 4 benefits of ≤ 40 characters, description ≤ 80 characters. Entitlement <code>vip</code> in RevenueCat for both.</p>
+  <div class="fields">
+    <div class="field"><span class="k">Benefit 1</span><span class="v">No ads between games</span><button class="cp" type="button">Copy</button></div>
+    <div class="field"><span class="k">Benefit 2</span><span class="v">Double coins after every game</span><button class="cp" type="button">Copy</button></div>
+    <div class="field"><span class="k">Benefit 3</span><span class="v">100 coins + 1 of each booster daily</span><button class="cp" type="button">Copy</button></div>
+    <div class="field"><span class="k">Benefit 4</span><span class="v">Exclusive Gold theme</span><button class="cp" type="button">Copy</button><span class="n">The same four for both subscriptions; they match the Shop's VIP text and <code>src/config/economy.ts</code>.</span></div>
+  </div>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q"><code>vip_weekly</code></span>
+      <div class="fields">
+        <div class="field"><span class="k">Product id</span><span class="v">vip_weekly</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Name</span><span class="v">VIP Weekly</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Description</span><span class="v">All VIP perks, billed every week. Cancel anytime in Google Play.</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Base plan id</span><span class="v">weekly</span><button class="cp" type="button">Copy</button><span class="n">Auto-renewing, billing period 1 week, no free trial or intro offer.</span></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">1.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$1.99 a week (Pourly charges US$2.99)</span></div>
+      </div>
+      Activate the base plan.</div></li>
+    <li><input type="checkbox"><div><span class="q"><code>vip_monthly</code></span>
+      <div class="fields">
+        <div class="field"><span class="k">Product id</span><span class="v">vip_monthly</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Name</span><span class="v">VIP Monthly</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Description</span><span class="v">All VIP perks, billed every month. Better value than weekly.</span><button class="cp" type="button">Copy</button></div>
+        <div class="field"><span class="k">Base plan id</span><span class="v">monthly</span><button class="cp" type="button">Copy</button><span class="n">Auto-renewing, billing period 1 month, no free trial or intro offer.</span></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">5.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$5.99 a month (Pourly charges US$7.99)</span></div>
+      </div>
+      Activate the base plan.</div></li>
+    <li><input type="checkbox"><div><span class="q">Grace period, account hold, resubscribe: keep Play's defaults.</span><div class="why">RevenueCat handles them. No free trial: the app's copy promises none; adding one means updating the listing and the terms.</div></div></li>
+  </ul>
+</section>
+
+<!-- 14 -->
+<section id="testing">
+  <h2>14. License testing and monetization setup</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Play Console home (account level) → Settings → <strong>License testing</strong>: add the testers' Google accounts, response <span class="ans">RESPOND_NORMALLY</span>.</span><div class="why">Test purchases are free; test subscriptions renew every 5 minutes.</div></div></li>
+    <li><input type="checkbox"><div><span class="q">Users and permissions → invite the RevenueCat service account with <em>View app information</em>, <em>View financial data</em>, <em>Manage orders and subscriptions</em>.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">Monetize with Play → Monetization setup → <strong>Real-time developer notifications</strong>: paste the Pub/Sub topic from RevenueCat → Send test notification.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">RevenueCat side (setup guide steps 7–8): products typed (coins consumable; <code>remove_ads</code>, <code>starter_pack</code> non-consumable), entitlements <code>no_ads</code> and <code>vip</code>, offering <code>default</code> current, webhook test event returns 200.</span></div></li>
+  </ul>
+</section>
+
+<!-- 15 -->
+<section id="tracks">
+  <h2>15. Release tracks and closed test</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q"><strong>Internal testing</strong>: run <code>docs/MANUAL_TEST_CHECKLIST.md</code> on the Play-installed build: test purchases, Restore, VIP, Google sign-in (Play App Signing SHA-1), a verified daily score, Delete account.</span></div></li>
+    <li><input type="checkbox"><div><span class="q"><strong>Closed testing</strong> (new personal accounts): at least <strong>12 testers</strong> opted in <strong>continuously for the last 14 days</strong> before you can apply for production.</span>
+      <div class="why">Applies to personal developer accounts created after 13 November 2023 (Play Console Help, checked 2026-12-03). Organisation accounts are exempt; an account that already took Pourly to production has met it.</div></div></li>
+    <li><input type="checkbox"><div><span class="q">Dashboard → <strong>Apply for production</strong>; answer the questions about the closed test (recruiting, feedback, changes).</span></div></li>
+    <li><input type="checkbox"><div><span class="q"><strong>Production</strong>: countries (everywhere AdMob and Play Billing work), staged rollout 10% → 50% → 100%, send for review.</span></div></li>
+  </ul>
+</section>
+
+<!-- 16 -->
+<section id="listing">
+  <h2>16. Store listing</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Grow users → Store presence → Main store listing and translations: texts from <code>store-listing/&lt;locale&gt;.md</code>, graphics and upload steps from <code>store-listing/README.md</code>.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">AdMob → Apps → link the app to the published listing; app-ads.txt verifies within about 24 h.</span></div></li>
+  </ul>
+</section>
+
+<!-- 17 -->
+<section id="prelaunch">
+  <h2>17. Pre-launch report</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Test and release → <strong>Pre-launch report</strong> after each testing upload: no crashes or ANRs; review accessibility (touch targets, contrast, labels) and security warnings and the device screenshots.</span><div class="why">The robo crawler can't sign in or buy; that is expected.</div></div></li>
+  </ul>
+</section>
+
+<!-- 18 -->
+<section id="golive">
+  <h2>18. Go-live checklist</h2>
+  <ul class="steps">
+    <li><input type="checkbox"><div><span class="q">Firebase on Blaze; rules, indexes, Functions (<code>revenuecatWebhook</code>, <code>submitDailyScore</code>, <code>deleteMyAccount</code>) and Hosting deployed; webhook secret set.</span></div></li>
+    <li><input type="checkbox"><div><span class="q"><code>/privacy</code>, <code>/terms</code>, <code>/delete-account</code>, <code>/app-ads.txt</code> load and match <code>docs/PRIVACY_POLICY.md</code> and <code>docs/TERMS_OF_SERVICE.md</code>; legal texts reviewed by a lawyer.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">Firebase Android app has the debug, EAS upload and Play App Signing SHA-1/SHA-256.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">All 5 one-time products and both subscriptions active with the exact ids; RevenueCat credentials valid.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">AdMob app id and both unit ids in the production environment; GDPR message published; app-ads.txt verified.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">Production AAB built without <code>EXPO_PUBLIC_ADS_USE_TEST_IDS</code>; version in Settings matches.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">Every App content declaration shows "Completed" (sections 4–11).</span></div></li>
+    <li><input type="checkbox"><div><span class="q">Listings natively reviewed in every language; graphics uploaded.</span></div></li>
+    <li><input type="checkbox"><div><span class="q">Closed-test requirement met (or not applicable); staged rollout planned; <code>rezahamza5@gmail.com</code> monitored.</span></div></li>
+  </ul>
+  <div class="note">After any change to <code>hosting/*.html</code>, redeploy Hosting (<code>firebase deploy --only hosting</code>) so the live pages match the documents.</div>
+</section>
+</div>
+
+<script>
+(function () {
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  // Theme toggle
+  var root = document.documentElement;
+  var saved = store.get('mergely-play-answers-theme');
+  if (saved) root.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') === 'dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    store.set('mergely-play-answers-theme', next);
+  });
+
+  // Copy
+  function copyText(text, btn) {
+    var done = function () { if (btn) { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1200); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+    } else { fallback(text); done(); }
+  }
+  function fallback(text) {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
+  }
+  document.querySelectorAll('.cmd').forEach(function (box) {
+    var btn = box.querySelector('button.copy');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var clone = box.cloneNode(true);
+      clone.querySelector('button.copy').remove();
+      clone.querySelectorAll('.c').forEach(function (c) { c.remove(); });
+      copyText(clone.textContent.trim(), btn);
+    });
+  });
+  document.querySelectorAll('.field button.cp').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      copyText(btn.parentNode.querySelector('.v').textContent, btn);
+    });
+  });
+
+  // Checklist persistence + progress (keyed by section id and position)
+  var KEY = 'mergely-play-answers-checks';
+  var boxes = document.querySelectorAll('ul.steps input[type=checkbox]');
+  var state = {};
+  try { state = JSON.parse(store.get(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  var counters = {};
+  function update() {
+    var n = 0;
+    boxes.forEach(function (b) { if (b.checked) n++; b.closest('li').classList.toggle('done', b.checked); });
+    document.getElementById('bar').style.width = (boxes.length ? (n / boxes.length * 100) : 0) + '%';
+    document.getElementById('barLabel').textContent = n + ' of ' + boxes.length + ' steps done';
+  }
+  boxes.forEach(function (b) {
+    var sec = b.closest('section').id;
+    counters[sec] = (counters[sec] || 0) + 1;
+    var id = sec + ':' + counters[sec];
+    b.checked = !!state[id];
+    b.addEventListener('change', function () { state[id] = b.checked; store.set(KEY, JSON.stringify(state)); update(); });
+  });
+  update();
+})();
+</script>
+</body>
+</html>

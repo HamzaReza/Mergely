@@ -133,7 +133,7 @@ pre#envOut { background: var(--code-bg); color: var(--code-text); border-radius:
     <li><input type="checkbox"><div><strong>Authentication</strong> → Get started → Sign-in method → <strong>Google</strong> → Enable, set the support email, Save.</div></li>
     <li><input type="checkbox"><div>Still in the Google provider → expand <strong>Web SDK configuration</strong> → copy the <strong>Web client ID</strong> → <code>EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID</code>. (Use the <em>Web</em> client of the same project, not the Android one.)</div></li>
     <li><input type="checkbox"><div><a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">Google Cloud → APIs &amp; Services → OAuth consent screen</a> (same project): add a support email, then either <strong>publish</strong> it ("In production") or add your testers as test users.</div></li>
-    <li><input type="checkbox"><div>Authentication → Settings → <strong>Authorized domains</strong>: make sure <code><span class="pid">mergely-app</span>.web.app</code> and <code><span class="pid">mergely-app</span>.firebaseapp.com</code> are listed (the web delete-account page signs in with Google).</div></li>
+    <li><input type="checkbox"><div>Authentication → Settings → <strong>Authorized domains</strong>: make sure <code><span class="pid">mergely-app</span>.web.app</code> and <code><span class="pid">mergely-app</span>.firebaseapp.com</code> are listed (Google sign-in in the app needs them).</div></li>
     <li><input type="checkbox"><div><strong>Firestore Database</strong> → Create database → <strong>production mode</strong>, pick a region near your players (can't be changed later). The real rules and indexes are deployed in <a href="#functions">step 4</a>.</div></li>
     <li><input type="checkbox"><div><code>.firebaserc</code> points at <code class="pid">mergely-app</code> (edit <code>"default"</code> if your id differs).</div></li>
   </ul>
@@ -277,21 +277,21 @@ yarn release<button class="copy" type="button">Copy</button></div>
       <div class="tbl"><table>
         <tr><th>Product id</th><th>Contents</th><th>Suggested price</th></tr>
         <tr><td><code>coins_500</code></td><td>500 coins</td><td>US$0.99</td></tr>
-        <tr><td><code>coins_1500</code></td><td>1500 coins</td><td>US$2.99</td></tr>
-        <tr><td><code>coins_4000</code></td><td>4000 coins</td><td>US$6.99</td></tr>
-        <tr><td><code>remove_ads</code></td><td>Removes interstitial ads</td><td>US$3.99</td></tr>
+        <tr><td><code>coins_1500</code></td><td>1500 coins</td><td>US$2.49</td></tr>
+        <tr><td><code>coins_4000</code></td><td>4000 coins</td><td>US$5.99</td></tr>
+        <tr><td><code>remove_ads</code></td><td>Removes interstitial ads</td><td>US$2.99</td></tr>
         <tr><td><code>starter_pack</code></td><td>1500 coins, 5 hammers, 5 shakes, 5 rerolls, Aurora theme</td><td>US$1.99</td></tr>
       </table></div></div></li>
     <li><input type="checkbox"><div>Monetize → Products → <strong>Subscriptions</strong>: create both, each with one <strong>auto-renewing</strong> base plan, and activate the base plans:
       <div class="tbl"><table>
         <tr><th>Subscription id</th><th>Base plan id</th><th>Period</th><th>Suggested price</th></tr>
-        <tr><td><code>vip_weekly</code></td><td><code>weekly</code></td><td>1 week</td><td>US$2.99</td></tr>
-        <tr><td><code>vip_monthly</code></td><td><code>monthly</code></td><td>1 month</td><td>US$7.99</td></tr>
+        <tr><td><code>vip_weekly</code></td><td><code>weekly</code></td><td>1 week</td><td>US$1.99</td></tr>
+        <tr><td><code>vip_monthly</code></td><td><code>monthly</code></td><td>1 month</td><td>US$5.99</td></tr>
       </table></div></div></li>
     <li><input type="checkbox"><div>Setup → <strong>License testing</strong>: add your Google account and testers' accounts (test purchases are free). Add the same accounts to the Internal testing track's testers list.</div></li>
     <li><input type="checkbox"><div>Test and release → App integrity → <strong>App signing</strong>: copy the <strong>App signing key certificate SHA-1</strong> (needed in <a href="#sha">step 9</a>).</div></li>
     <li><input type="checkbox"><div>Store settings: <strong>Website</strong> <code>https://<span class="pid">mergely-app</span>.web.app</code> exactly (it serves <code>app-ads.txt</code>), <strong>privacy policy</strong> <code>https://<span class="pid">mergely-app</span>.web.app/privacy</code>, <strong>account deletion URL</strong> <code>https://<span class="pid">mergely-app</span>.web.app/delete-account</code>.</div></li>
-    <li><input type="checkbox"><div>Listings (<code>store-listing/*.md</code>, 14 languages), graphics (<code>yarn gen:assets</code> → <code>assets/store/</code>), Data safety, content rating, ads declaration, target audience 13+: follow <code>docs/STORE_CHECKLIST.md</code>.</div></li>
+    <li><input type="checkbox"><div>Listings (<code>store-listing/*.md</code>, 14 languages), graphics (<code>yarn gen:assets</code> → <code>assets/store/</code>), Data safety, content rating, ads declaration, target audience 16+: follow <code>docs/STORE_CHECKLIST.md</code> or the clickable <code>docs/PLAY_CONSOLE_ANSWERS.html</code> (names, descriptions and prices for every product).</div></li>
   </ul>
 </section>
 
