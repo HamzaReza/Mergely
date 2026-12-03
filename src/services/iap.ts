@@ -71,12 +71,12 @@ const PAYMENT_PENDING_CODE = '20';
 /** Prices shown by the development mock. */
 const MOCK_PRICES: Record<string, string> = {
   coins_500: '$0.99',
-  coins_1500: '$2.49',
-  coins_4000: '$5.99',
-  remove_ads: '$2.99',
-  starter_pack: '$1.99',
-  vip_weekly: '$1.99',
-  vip_monthly: '$5.99',
+  coins_1500: '$2.99',
+  coins_4000: '$6.99',
+  remove_ads: '$9.99',
+  starter_pack: '$2.49',
+  vip_weekly: '$2.99',
+  vip_monthly: '$7.99',
 };
 
 let Purchases: PurchasesModule | null = null;

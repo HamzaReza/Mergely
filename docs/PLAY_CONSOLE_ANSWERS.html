@@ -329,7 +329,7 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
 <section id="onetime">
   <h2>12. One-time products</h2>
   <p class="sub">Monetize with Play → Products → One-time products → Create. Ids must match <code>shared/products.ts</code> exactly. Limits: name ≤ 55, description ≤ 200 characters.</p>
-  <div class="tip"><span class="tag rec">Recommended</span> <strong>Prices</strong> are the ones the app's development Shop shows (<code>MOCK_PRICES</code> in <code>src/services/iap.ts</code>), so testing and screenshots match the store. Set the US price and let Play convert. The live app always shows Play's localised price. <strong>Alternative:</strong> Pourly's tiers (coins US$0.99 / 2.99 / 6.99) to price the sister apps alike; no app change needed.</div>
+  <div class="tip"><span class="tag rec">Recommended</span> <strong>Prices</strong> match Pourly's, so the sister apps are priced alike, and the app's development Shop (<code>MOCK_PRICES</code> in <code>src/services/iap.ts</code>) shows the same ones, so testing and screenshots match the store. Set the US price and let Play convert. The live app always shows Play's localised price.</div>
   <p>For <strong>every</strong> product: one <strong>purchase option</strong> with id <code>buy</code> (type Buy, backwards compatible on), the price below, then <strong>Activate</strong> the product and the purchase option. Tax category: default (digital app sales).</p>
   <div class="fields"><div class="field"><span class="k">Purchase option id</span><span class="v">buy</span><button class="cp" type="button">Copy</button><span class="n">Same id on every product; permanent once saved. RevenueCat may show <code>coins_500:buy</code>; the app keeps the part before ":".</span></div></div>
   <ul class="steps">
@@ -338,35 +338,35 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
         <div class="field"><span class="k">Product id</span><span class="v">coins_500</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Name</span><span class="v">500 Coins</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Description</span><span class="v">500 coins for boosters, revives and new themes.</span><button class="cp" type="button">Copy</button></div>
-        <div class="field"><span class="k">Price (US)</span><span class="v">0.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$0.99</span></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">0.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$0.99 (same as Pourly)</span></div>
       </div></div></li>
     <li><input type="checkbox"><div><span class="q"><code>coins_1500</code> · Consumable in RevenueCat</span>
       <div class="fields">
         <div class="field"><span class="k">Product id</span><span class="v">coins_1500</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Name</span><span class="v">1,500 Coins</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Description</span><span class="v">1,500 coins for boosters, revives and new themes.</span><button class="cp" type="button">Copy</button></div>
-        <div class="field"><span class="k">Price (US)</span><span class="v">2.49</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$2.49</span></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">2.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$2.99 (same as Pourly)</span></div>
       </div></div></li>
     <li><input type="checkbox"><div><span class="q"><code>coins_4000</code> · Consumable in RevenueCat · shown as "Best value"</span>
       <div class="fields">
         <div class="field"><span class="k">Product id</span><span class="v">coins_4000</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Name</span><span class="v">4,000 Coins</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Description</span><span class="v">4,000 coins for boosters, revives and new themes. The best value pack.</span><button class="cp" type="button">Copy</button></div>
-        <div class="field"><span class="k">Price (US)</span><span class="v">5.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$5.99</span></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">6.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$6.99 (same as Pourly)</span></div>
       </div></div></li>
     <li><input type="checkbox"><div><span class="q"><code>remove_ads</code> · Non-consumable in RevenueCat · entitlement <code>no_ads</code></span>
       <div class="fields">
         <div class="field"><span class="k">Product id</span><span class="v">remove_ads</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Name</span><span class="v">Remove Ads</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Description</span><span class="v">No more ads between games, for good. Rewarded ads stay optional, so you can still watch one for a revive or bonus coins.</span><button class="cp" type="button">Copy</button></div>
-        <div class="field"><span class="k">Price (US)</span><span class="v">2.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$2.99</span></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">9.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$9.99 (same as Pourly)</span></div>
       </div></div></li>
     <li><input type="checkbox"><div><span class="q"><code>starter_pack</code> · Non-consumable in RevenueCat (so Restore returns the Aurora theme)</span>
       <div class="fields">
         <div class="field"><span class="k">Product id</span><span class="v">starter_pack</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Name</span><span class="v">Starter Pack</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Description</span><span class="v">A one-time bundle: 1,500 coins, 5 hammers, 5 shakes, 5 rerolls and the exclusive Aurora theme. Offered for 72 hours.</span><button class="cp" type="button">Copy</button></div>
-        <div class="field"><span class="k">Price (US)</span><span class="v">1.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$1.99</span></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">2.49</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$2.49 (same as Pourly)</span></div>
       </div></div></li>
   </ul>
 </section>
@@ -388,7 +388,7 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
         <div class="field"><span class="k">Name</span><span class="v">VIP Weekly</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Description</span><span class="v">All VIP perks, billed every week. Cancel anytime in Google Play.</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Base plan id</span><span class="v">weekly</span><button class="cp" type="button">Copy</button><span class="n">Auto-renewing, billing period 1 week, no free trial or intro offer.</span></div>
-        <div class="field"><span class="k">Price (US)</span><span class="v">1.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$1.99 a week (Pourly charges US$2.99)</span></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">2.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$2.99 a week (same as Pourly)</span></div>
       </div>
       Activate the base plan.</div></li>
     <li><input type="checkbox"><div><span class="q"><code>vip_monthly</code></span>
@@ -397,7 +397,7 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
         <div class="field"><span class="k">Name</span><span class="v">VIP Monthly</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Description</span><span class="v">All VIP perks, billed every month. Better value than weekly.</span><button class="cp" type="button">Copy</button></div>
         <div class="field"><span class="k">Base plan id</span><span class="v">monthly</span><button class="cp" type="button">Copy</button><span class="n">Auto-renewing, billing period 1 month, no free trial or intro offer.</span></div>
-        <div class="field"><span class="k">Price (US)</span><span class="v">5.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$5.99 a month (Pourly charges US$7.99)</span></div>
+        <div class="field"><span class="k">Price (US)</span><span class="v">7.99</span><button class="cp" type="button">Copy</button><span class="n"><span class="tag rec">Recommended</span> US$7.99 a month (same as Pourly)</span></div>
       </div>
       Activate the base plan.</div></li>
     <li><input type="checkbox"><div><span class="q">Grace period, account hold, resubscribe: keep Play's defaults.</span><div class="why">RevenueCat handles them. No free trial: the app's copy promises none; adding one means updating the listing and the terms.</div></div></li>

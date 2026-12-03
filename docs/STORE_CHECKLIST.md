@@ -254,12 +254,11 @@ camera, contacts or storage permission. Debug builds also show `ACCESS_LOCAL_NET
 Upload a build with the billing permission first (§8: an internal-track AAB); Play enables
 product creation only after it has seen `com.android.vending.BILLING`.
 
-Prices are **Recommended**: they are the prices the app's development shop shows
-(`MOCK_PRICES` in `src/services/iap.ts`), so screenshots and testing match the store. Set the
-US price; Play converts it to local prices (review the converted prices for your top markets).
-The live app always shows Play's localised price from RevenueCat, never a hard-coded one.
-Alternative: Pourly's tiers (US$0.99 / 2.99 / 6.99 coins, US$2.99 weekly / US$7.99 monthly VIP)
-if you want the sister apps priced alike; the app needs no change either way.
+Prices match Pourly's, so the sister apps are priced alike. The app's development shop
+(`MOCK_PRICES` in `src/services/iap.ts`) shows the same prices, so screenshots and testing match
+the store. Set the US price; Play converts it to local prices (review the converted prices for
+your top markets). The live app always shows Play's localised price from RevenueCat, never a
+hard-coded one.
 
 ### 4.1 One-time products
 
@@ -269,10 +268,10 @@ Ids must match `shared/products.ts` **exactly**. Play limits: name ≤ 55 charac
 | Product id     | Grants (`shared/products.ts`)                                     | RevenueCat type   | Price (Recommended) |
 | -------------- | ----------------------------------------------------------------- | ----------------- | ------------------- |
 | `coins_500`    | 500 coins                                                         | Consumable        | US$0.99             |
-| `coins_1500`   | 1,500 coins                                                       | Consumable        | US$2.49             |
-| `coins_4000`   | 4,000 coins                                                       | Consumable        | US$5.99             |
-| `remove_ads`   | Entitlement `no_ads`: no interstitials                            | Non-consumable    | US$2.99             |
-| `starter_pack` | 1,500 coins, 5 hammers, 5 shakes, 5 rerolls, Aurora theme         | Non-consumable    | US$1.99             |
+| `coins_1500`   | 1,500 coins                                                       | Consumable        | US$2.99             |
+| `coins_4000`   | 4,000 coins                                                       | Consumable        | US$6.99             |
+| `remove_ads`   | Entitlement `no_ads`: no interstitials                            | Non-consumable    | US$9.99             |
+| `starter_pack` | 1,500 coins, 5 hammers, 5 shakes, 5 rerolls, Aurora theme         | Non-consumable    | US$2.49             |
 
 Name and description to enter for each (the names match the in-app Shop):
 
@@ -318,8 +317,8 @@ characters.
 
 | Subscription id | Base plan id | Billing period | Renewal       | Price (Recommended) | Entitlement |
 | --------------- | ------------ | -------------- | ------------- | ------------------- | ----------- |
-| `vip_weekly`    | `weekly`     | 1 week         | Auto-renewing | US$1.99             | `vip`       |
-| `vip_monthly`   | `monthly`    | 1 month        | Auto-renewing | US$5.99             | `vip`       |
+| `vip_weekly`    | `weekly`     | 1 week         | Auto-renewing | US$2.99             | `vip`       |
+| `vip_monthly`   | `monthly`    | 1 month        | Auto-renewing | US$7.99             | `vip`       |
 
 `vip_weekly`
 
