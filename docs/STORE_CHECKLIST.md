@@ -413,6 +413,10 @@ yarn release   # yarn build && yarn submit
 
 ## 9. Release tracks
 
+Every release on every track asks for **Release notes**: paste the whole of
+`store-listing/release-notes/<version>.txt` (all 14 languages, already in Play's `<lang>…</lang>`
+format; 1.0.0 is ready).
+
 - [ ] **Internal testing** (up to 100 testers, available within minutes): license testers; run
       `docs/MANUAL_TEST_CHECKLIST.md`, including test purchases, Restore, VIP, and Google sign-in
       from a Play-installed build (Play App Signing SHA-1).

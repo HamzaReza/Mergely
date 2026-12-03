@@ -1,0 +1,98 @@
+<en-US>
+Welcome to Mergely!
+• Drop fruit, merge matching pairs and grow up to the giant watermelon
+• Daily challenge with a global leaderboard
+• Missions, a daily gift, a fruit collection and colorful themes
+• Color-blind mode and 13 languages
+</en-US>
+<ar>
+مرحبًا بك في Mergely!
+• أسقط الفواكه وادمج كل زوج متطابق حتى تصل إلى البطيخة العملاقة
+• تحدٍّ يومي مع لوحة صدارة عالمية
+• مهام وهدية يومية ومجموعة فواكه وسمات ملونة
+• وضع لعمى الألوان و13 لغة
+</ar>
+<de-DE>
+Willkommen bei Mergely!
+• Lass Früchte fallen, verbinde gleiche Paare und wachse bis zur riesigen Wassermelone
+• Tägliche Herausforderung mit weltweiter Bestenliste
+• Missionen, tägliches Geschenk, Obstsammlung und bunte Designs
+• Farbenblind-Modus und 13 Sprachen
+</de-DE>
+<es-419>
+¡Te damos la bienvenida a Mergely!
+• Suelta frutas, combina parejas iguales y crece hasta la sandía gigante
+• Desafío diario con clasificación mundial
+• Misiones, regalo diario, colección de frutas y temas coloridos
+• Modo para daltónicos y 13 idiomas
+</es-419>
+<es-ES>
+¡Te damos la bienvenida a Mergely!
+• Suelta frutas, combina parejas iguales y crece hasta la sandía gigante
+• Desafío diario con clasificación mundial
+• Misiones, regalo diario, colección de frutas y temas coloridos
+• Modo para daltónicos y 13 idiomas
+</es-ES>
+<fr-FR>
+Bienvenue dans Mergely !
+• Lâchez des fruits, fusionnez les paires identiques et grandissez jusqu'à la pastèque géante
+• Défi quotidien avec classement mondial
+• Missions, cadeau quotidien, collection de fruits et thèmes colorés
+• Mode daltonien et 13 langues
+</fr-FR>
+<hi-IN>
+Mergely में आपका स्वागत है!
+• फल गिराएँ, एक जैसे जोड़े मिलाएँ और विशाल तरबूज़ तक पहुँचें
+• वैश्विक लीडरबोर्ड के साथ रोज़ाना चुनौती
+• मिशन, रोज़ का उपहार, फलों का संग्रह और रंगीन थीम
+• कलर-ब्लाइंड मोड और 13 भाषाएँ
+</hi-IN>
+<id>
+Selamat datang di Mergely!
+• Jatuhkan buah, gabungkan pasangan yang sama, dan tumbuhkan hingga semangka raksasa
+• Tantangan harian dengan papan peringkat global
+• Misi, hadiah harian, koleksi buah, dan tema berwarna
+• Mode buta warna dan 13 bahasa
+</id>
+<it-IT>
+Benvenuto in Mergely!
+• Lascia cadere la frutta, unisci le coppie uguali e cresci fino all'anguria gigante
+• Sfida giornaliera con classifica mondiale
+• Missioni, regalo giornaliero, collezione di frutti e temi colorati
+• Modalità daltonici e 13 lingue
+</it-IT>
+<ja-JP>
+Mergelyへようこそ！
+• フルーツを落として同じもの同士を合体、巨大スイカを目指そう
+• 世界ランキング付きのデイリーチャレンジ
+• ミッション、デイリーギフト、フルーツ図鑑、カラフルなテーマ
+• 色覚サポートモードと13言語に対応
+</ja-JP>
+<ko-KR>
+Mergely에 오신 것을 환영합니다!
+• 과일을 떨어뜨리고 같은 과일끼리 합쳐 거대한 수박까지 키워 보세요
+• 전 세계 순위표가 있는 일일 챌린지
+• 미션, 일일 선물, 과일 도감, 다채로운 테마
+• 색각 이상 모드와 13개 언어 지원
+</ko-KR>
+<pt-BR>
+Boas-vindas ao Mergely!
+• Solte frutas, junte pares iguais e cresça até a melancia gigante
+• Desafio diário com ranking global
+• Missões, presente diário, coleção de frutas e temas coloridos
+• Modo para daltônicos e 13 idiomas
+</pt-BR>
+<ru-RU>
+Добро пожаловать в Mergely!
+• Бросайте фрукты, соединяйте одинаковые пары и вырастите гигантский арбуз
+• Ежедневное испытание с мировой таблицей лидеров
+• Задания, ежедневный подарок, коллекция фруктов и яркие темы
+• Режим для дальтоников и 13 языков
+</ru-RU>
+<tr-TR>
+Mergely'ye hoş geldin!
+• Meyveleri bırak, aynı çiftleri birleştir ve dev karpuza kadar büyüt
+• Dünya sıralamalı günlük meydan okuma
+• Görevler, günlük hediye, meyve koleksiyonu ve renkli temalar
+• Renk körlüğü modu ve 13 dil
+</tr-TR>

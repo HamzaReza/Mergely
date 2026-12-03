@@ -86,3 +86,7 @@ fonts (Grandstander headline, DM Sans subline):
 The captions are English. For a localized set, switch the app's language in Settings, recapture
 the raw shots, translate the `SHOTS` headlines in `scripts/generate-screenshots.ts` and run it with
 `SCREENSHOTS_OUT_DIR` pointing at a per-language folder.
+
+## Release notes
+
+`release-notes/<version>.txt` holds each release's "What's new" text for all 14 listing languages, already in the Play Console's paste format (`<en-US>…</en-US>` blocks). In the release, open **Release notes** and paste the whole file. Each language must stay within 500 characters, which `__tests__/logic/releaseNotes.test.ts` checks. For a new version, copy the file to the new version number and rewrite the text.
