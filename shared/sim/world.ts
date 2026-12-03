@@ -66,7 +66,7 @@ export interface World {
   freedThisStep: Uint8Array;
   /** Per-step merge marker (each body merges at most once per step). */
   mergedThisStep: Uint8Array;
-  /** Per-step scratch flags (island sleeping). */
+  /** Per-step scratch flags: pressed against a side wall, then island sleeping. */
   scratch: Uint8Array;
 
   step: number;

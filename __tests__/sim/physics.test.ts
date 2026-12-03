@@ -72,6 +72,22 @@ describe('stacking stability', () => {
     expect(liveSlots(w).filter((i) => w.asleep[i] === 0)).toHaveLength(0);
   });
 
+  it.each([0, 4, 8])('a fruit dropped against a wall falls as fast as one in the middle (tier %i)', (tier) => {
+    const landStep = (x: number): number => {
+      const w = createWorld(1);
+      spawnBody(w, tier, x);
+      let n = 0;
+      while (w.y[0] + RADII[tier] < JAR_H - 0.5 && n < 1000) {
+        stepOnce(w);
+        n += 1;
+      }
+      return n;
+    };
+    const middle = landStep(JAR_W / 2);
+    expect(landStep(0)).toBe(middle);
+    expect(landStep(JAR_W)).toBe(middle);
+  });
+
   it('keeps every body inside the walls and above the floor', () => {
     const w = dropMany(9, 60);
     stepN(w, 600);

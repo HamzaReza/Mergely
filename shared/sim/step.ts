@@ -86,15 +86,24 @@ function integrate(world: World): void {
   }
 }
 
-/** 2. Walls and floor: positional clamp (velocity is handled in the velocity pass). */
+/**
+ * 2. Walls and floor: positional clamp (velocity is handled in the velocity
+ * pass). A body the clamp pushes back off a side wall is flagged in
+ * `world.scratch` as pressed against it, for wall friction.
+ */
 function clampWalls(world: World): void {
   'worklet';
-  const { x, y, r, alive, asleep } = world;
+  const { x, y, r, alive, asleep, scratch } = world;
   for (let i = 0; i < CAPACITY; i++) {
     if (alive[i] === 0 || asleep[i] === 1) continue;
     const ri = r[i];
-    if (x[i] < ri) x[i] = ri;
-    else if (x[i] > JAR_W - ri) x[i] = JAR_W - ri;
+    if (x[i] < ri) {
+      x[i] = ri;
+      scratch[i] = 1;
+    } else if (x[i] > JAR_W - ri) {
+      x[i] = JAR_W - ri;
+      scratch[i] = 1;
+    }
     if (y[i] > JAR_H - ri) y[i] = JAR_H - ri;
     else if (y[i] < MIN_Y) y[i] = MIN_Y;
   }
@@ -199,22 +208,27 @@ function bounce(approachSpeed: number, restitution: number): number {
  */
 function solveVelocities(world: World): void {
   'worklet';
-  const { x, y, vx, vy, pvx, pvy, r, invMass, alive, asleep } = world;
+  const { x, y, vx, vy, pvx, pvy, r, invMass, alive, asleep, scratch } = world;
   for (let i = 0; i < CAPACITY; i++) {
     if (alive[i] === 0) continue;
     const awakeI = asleep[i] === 0;
     if (awakeI) {
       const ri = r[i];
+      // Side-wall friction only while the body presses into the wall (moving
+      // into it, or pushed back off it by the clamp). A body merely touching
+      // the wall, such as one dropped right at the edge, falls freely.
       if (x[i] <= ri) {
+        const pressed = scratch[i] === 1 || pvx[i] < 0 || vx[i] < 0;
         if (vx[i] < 0) vx[i] = 0;
         const e = bounce(-pvx[i], RESTITUTION_WALL);
         if (vx[i] < e) vx[i] = e;
-        vy[i] *= WALL_FRICTION_KEEP;
+        if (pressed) vy[i] *= WALL_FRICTION_KEEP;
       } else if (x[i] >= JAR_W - ri) {
+        const pressed = scratch[i] === 1 || pvx[i] > 0 || vx[i] > 0;
         if (vx[i] > 0) vx[i] = 0;
         const e = bounce(pvx[i], RESTITUTION_WALL);
         if (vx[i] > -e) vx[i] = -e;
-        vy[i] *= WALL_FRICTION_KEEP;
+        if (pressed) vy[i] *= WALL_FRICTION_KEEP;
       }
       if (y[i] >= JAR_H - ri) {
         if (vy[i] > 0) vy[i] = 0;
@@ -451,7 +465,11 @@ export function stepOnce(world: World): void {
   'worklet';
   if (world.over !== OVER_NONE) return;
   const freed = world.freedThisStep;
-  for (let i = 0; i < CAPACITY; i++) freed[i] = 0;
+  const scratch = world.scratch;
+  for (let i = 0; i < CAPACITY; i++) {
+    freed[i] = 0;
+    scratch[i] = 0;
+  }
 
   if (world.pendingDrop !== 0) {
     world.pendingDrop = 0;
