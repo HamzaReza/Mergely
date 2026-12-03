@@ -30,7 +30,10 @@ cp .env.example .env   # fill in later phases; everything runs in mock/disabled 
 | `yarn sim` | Headless simulation CLI (below). |
 | `yarn sim:golden` | Regenerates the golden-hash fixture (only after an intentional simulation change). |
 | `yarn gen:sounds` | Regenerates the sound effects in `assets/sounds/`. |
-| `yarn gen:assets` | Regenerates the icons, splash, notification icon and Play store art (`assets/images/`, `assets/store/`). |
+| `yarn gen:assets` | Regenerates the icons, splash, notification icon (`assets/images/`) and the Play icon and feature graphic (`store-listing/assets/`). |
+| `yarn gen:screenshots` | Composes the Play phone and tablet screenshots from the raw device captures (`store-listing/assets/screenshots/`). |
+| `yarn gen:promo` | Builds the promo video `store-listing/assets/mergely-promo.mp4` from the screen recordings in `scripts/promo/raw/` (needs ffmpeg). |
+| `yarn listing:counts` | Recounts the character counts in the `store-listing/*.md` headings and fails over Play's limits. |
 | `yarn gen:all` | Assets, sounds and the copies of `shared/` into `functions/`. |
 | `yarn preview:fruits [out.png]` | Renders the fruit sprite sheet in Node (CanvasKit). |
 | `yarn preview:scene [out.png] [--seed N] [--drops N] [--colorblind]` | Renders a real game scene in Node (CanvasKit). |
@@ -96,10 +99,11 @@ Phase 0 decision (provisional, see `docs/DECISIONS.md` #23): the simulation step
 | `docs/DECISIONS.md` | Every decision and deviation from the spec (the log wins over the spec) |
 | `docs/FIREBASE_SETUP.md` | Firebase project, SHA-1s, Google sign-in, secrets, deploy order |
 | `docs/STORE_CHECKLIST.md` | Play Console, RevenueCat and AdMob setup |
+| `docs/PLAY_CONSOLE_ANSWERS.html` | Clickable Play Console walkthrough (open in a browser): every App content form in Console order with the answer to pick, copy buttons for product names, descriptions, prices and URLs, saved checkboxes |
 | `docs/PRIVACY_POLICY.md` | Privacy policy content and Play Data Safety answers |
 | `docs/DEVICE_NOTES.md` | Debug vs preview builds, MIUI, checking sound, screenshots |
 | `docs/MANUAL_TEST_CHECKLIST.md` | Checks before every store upload |
-| `store-listing/` | 14 Play listings |
+| `store-listing/` | 14 Play listings, the listing README (format, review, asset checklist) and every Play graphic, screenshot and the promo video in `store-listing/assets/` |
 
 ## Environment
 
