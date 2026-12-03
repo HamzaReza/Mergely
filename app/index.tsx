@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { TIER_COUNT } from '@shared/sim';
 
+import { gameHooks } from '@/game/gameHooks';
 import { HomeExtras } from '@/game/HomeExtras';
 import { isResumable } from '@/game/controller';
 import { currentStreak, giftAvailable } from '@/game/economy';
@@ -129,10 +130,11 @@ export default function Home() {
             size="md"
             icon="refresh"
             onPress={() => {
-              // The saved round is abandoned: it still counts as a game played.
+              // The saved round is abandoned: it still counts as a game played,
+              // and any interstitial that is due shows before the new round.
               useProgress.getState().recordAbandonedGame(false);
               useGameStore.getState().setSaved(null);
-              router.push('/game');
+              gameHooks.beforeRetryOrHome(() => router.push('/game'));
             }}
           />
         ) : null}

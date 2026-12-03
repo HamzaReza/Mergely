@@ -113,6 +113,9 @@ export default function GameScreen() {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const overTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stats = useRef({ merges: 0, maxCombo: 0, firstDrop: false });
+  // Whether the round on the board has had a fruit dropped in it. A resumed
+  // round has, even before its first drop after resuming.
+  const roundPlayed = useRef(initialSave !== null);
 
   const engineOptions = useMemo(() => ({ reducedMotion, lowQuality }), [reducedMotion, lowQuality]);
   const readNextRef = useRef<() => void>(() => undefined);
@@ -219,6 +222,7 @@ export default function GameScreen() {
       play('drop');
       hapticDrop();
       readNextRef.current();
+      roundPlayed.current = true;
       if (!stats.current.firstDrop) {
         stats.current.firstDrop = true;
         if (scored) useProgress.getState().startDailyAttempt(localDateKey());
@@ -266,6 +270,7 @@ export default function GameScreen() {
 
   const beginGame = useCallback(() => {
     stats.current = { merges: 0, maxCombo: 0, firstDrop: false };
+    roundPlayed.current = false;
     if (daily) start(null, dailySeed(dailyKey), dailyKey, MODE_DAILY, scored);
     else start(null, newSeed(), localDateKey(), MODE_CLASSIC);
     gameHooks.onGameStart(daily);
@@ -327,7 +332,7 @@ export default function GameScreen() {
   // once a fruit has been dropped in it, and is followed by any interstitial
   // that is due, as Retry on the game-over screen is.
   const restart = useCallback(() => {
-    if (stats.current.firstDrop) useProgress.getState().recordAbandonedGame(daily);
+    if (roundPlayed.current) useProgress.getState().recordAbandonedGame(daily);
     gameHooks.beforeRetryOrHome(startFresh);
   }, [daily, startFresh]);
 
