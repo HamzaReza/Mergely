@@ -104,11 +104,16 @@ export default function RootLayout() {
   // Startup work runs after the first frame, never before it.
   useEffect(() => {
     if (!hydrated) return undefined;
-    const id = requestIdleCallback(() => {
-      useProgress.getState().recordSessionStart();
-      void initAudio();
-      startServices((url) => router.push(url.includes('daily') ? '/daily' : '/'));
-    });
+    // The timeout matters: with animations running every frame the JS thread
+    // may never go idle, and without it purchases, ads and sign-in never start.
+    const id = requestIdleCallback(
+      () => {
+        useProgress.getState().recordSessionStart();
+        void initAudio();
+        startServices((url) => router.push(url.includes('daily') ? '/daily' : '/'));
+      },
+      { timeout: 2000 },
+    );
     return () => cancelIdleCallback(id);
   }, [hydrated]);
 

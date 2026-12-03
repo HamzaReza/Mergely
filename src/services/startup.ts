@@ -4,6 +4,7 @@
 
 import { registerGameHooks } from '@/game/gameHooks';
 import { localDateKey } from '@/utils/date';
+import { logger } from '@/utils/logger';
 
 import { initAds } from './ads';
 import { initAnalytics } from './analytics';
@@ -21,15 +22,26 @@ let started = false;
 export function startServices(openUrl: (url: string) => void): void {
   if (started) return;
   started = true;
-  initCloudSave();
-  initLeaderboard();
-  initGrants();
-  initIap();
-  initAds();
-  initAuth();
-  initAnalytics();
-  initReview();
-  initNotifications(openUrl);
+  // Each service starts on its own: one that throws must not stop the rest
+  // (a throw before initIap would leave the Shop "unavailable" and ads off).
+  const services: [string, () => void][] = [
+    ['cloudSave', initCloudSave],
+    ['leaderboard', initLeaderboard],
+    ['grants', initGrants],
+    ['iap', initIap],
+    ['ads', initAds],
+    ['auth', initAuth],
+    ['analytics', initAnalytics],
+    ['review', initReview],
+    ['notifications', () => initNotifications(openUrl)],
+  ];
+  for (const [name, init] of services) {
+    try {
+      init();
+    } catch (e) {
+      logger.warn(`startup: ${name} failed to start`, e);
+    }
+  }
   registerGameHooks({
     onDailyFinished: (info, score, tier) => queueDailySubmission(info, score, tier, localDateKey()),
   });
