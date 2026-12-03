@@ -7,10 +7,12 @@
 //   assets/images/splash-icon.png           1024, transparent
 //   assets/images/notification-icon.png     96, white on transparent
 //   assets/images/favicon.png               48
-//   assets/store/icon-512.png               512, Play listing icon
-//   assets/store/feature-graphic.png        1024x500, opaque 24-bit RGB (no alpha)
+//   store-listing/assets/play-icon-512.png  512, Play listing icon
+//   store-listing/assets/feature-graphic.png 1024x500, opaque 24-bit RGB (no alpha)
 //   yarn gen:assets
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+// The feature graphic is an SVG layout (text as outlines from the brand fonts,
+// the game's fruit art as sprites) built with scripts/storeArt.ts.
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { SkCanvas, Skia as SkiaApi } from '@shopify/react-native-skia';
@@ -18,17 +20,14 @@ import sharp, { type Sharp } from 'sharp';
 
 import { drawFruit } from '../src/render/fruitArt';
 
+import { featureGraphicSvg } from './featureGraphic';
+
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const shim = require('./preview/skia-shim.cjs') as { ready: () => Promise<typeof SkiaApi> };
 
 const ROOT = join(__dirname, '..');
 const IMAGES = join(ROOT, 'assets', 'images');
-const STORE = join(ROOT, 'assets', 'store');
-const FONTS = [
-  '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
-  '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
-  'C:\\Windows\\Fonts\\arialbd.ttf',
-];
+const STORE = join(ROOT, 'store-listing', 'assets');
 const BG_TOP = '#FFF4E3';
 const BG_BOTTOM = '#FFD9B0';
 
@@ -96,7 +95,7 @@ async function main(): Promise<void> {
     .resize(512, 512)
     .flatten({ background: BG_TOP })
     .png()
-    .toFile(join(STORE, 'icon-512.png'));
+    .toFile(join(STORE, 'play-icon-512.png'));
   await sharp(icon).resize(48, 48).png().toFile(join(IMAGES, 'favicon.png'));
 
   // Adaptive icon: keep the artwork inside the central 66% safe zone.
@@ -119,32 +118,14 @@ async function main(): Promise<void> {
     .toFile(join(IMAGES, 'notification-icon.png'));
 
   // Feature graphic: opaque RGB, no alpha channel (Play rejects alpha).
-  const fontPath = FONTS.find((f) => existsSync(f));
-  const typeface = fontPath
-    ? S.Typeface.MakeFreeTypeFaceFromData(S.Data.fromBytes(readFileSync(fontPath)))
-    : null;
-  const feature = png(S, 1024, 500, (c) => {
-    background(S, c, 1024, 500);
-    trio(S, c, 800, 250, 440);
-    if (typeface) {
-      const title = S.Paint();
-      title.setColor(S.Color('#E8590C'));
-      c.drawText('Mergely', 64, 248, title, S.Font(typeface, 108));
-      const sub = S.Paint();
-      sub.setColor(S.Color('#6B5744'));
-      c.drawText('Fruit Merge Puzzle', 70, 316, sub, S.Font(typeface, 46));
-    }
-  });
-  await sharp(feature)
+  await sharp(Buffer.from(await featureGraphicSvg()))
     .flatten({ background: BG_TOP })
     .removeAlpha()
     .toColourspace('srgb')
-    .png()
+    .png({ compressionLevel: 9 })
     .toFile(join(STORE, 'feature-graphic.png'));
 
-  console.log(
-    `assets written to assets/images and assets/store${typeface ? '' : ' (no font found: feature graphic without text)'}`,
-  );
+  console.log('assets written to assets/images and store-listing/assets');
 }
 
 void main();
